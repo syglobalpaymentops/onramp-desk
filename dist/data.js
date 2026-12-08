@@ -94,6 +94,7 @@ const onrampData = {
       name: "GLDB",
       aliases: ["GLBank"],
       entity: "Sentre Cloud Pty Ltd",
+      accountHolder: "Sentre Cloud Pty Ltd",
       va: false,
       account: "支持 USD / SGD 的 SWIFT 收款。",
       routes: ["USD", "SGD"].flatMap((currency) => paths(currency, ["SWIFT"], { collectionConfirmed: true })),
