@@ -111,14 +111,6 @@ const onrampData = {
       sources: [["Lorum · 虚拟 IBAN 与各币种入金通道", "https://www.lorum.com/virtual-ibans"]],
     },
     {
-      name: "MetaComp",
-      account: "StableX 公开资料列多币种结算能力；VA 待确认",
-      rails: "公开列 SWIFT 与稳定币路由；逐币种入金组合待确认",
-      settlement: "StableX 列法币与稳定币转换；具体币、链与托管安排待确认",
-      routes: [],
-      sources: [["MetaComp · StableX 与 CAMP", "https://www.mce.sg/"]],
-    },
-    {
       name: "Pave Bank",
       entity: "Sentre Cloud Pty Ltd",
       accountHolder: "Sentre Cloud Pty Ltd",
@@ -132,22 +124,6 @@ const onrampData = {
       sources: [["Pave Bank · 账户及结算", "https://pavebank.com/"]],
     },
     {
-      name: "Ripple",
-      account: "Collections 支持虚拟账户或独立充值地址",
-      capabilities: {
-        va: { provider: { status: "supported", detail: ["Ripple Collections", "Ripple Collections 产品"] } },
-        api: { provider: { status: "supported", detail: ["Collections API", "Collections API"] } },
-      },
-      rails: "核对 Collections 的入金通道；Payments Direct 的资金配置单独确认",
-      pobo: "Collections 有代收功能；COBO 签约模型及 POBO 权限待确认",
-      settlement: "Collections 与 Payments Direct 路径分别核对资产、链与结算方向",
-      routes: [],
-      sources: [
-        ["Ripple · Collections", "https://docs.ripple.com/products/collections"],
-        ["Ripple · Payments Direct 资金配置", "https://docs.ripple.com/products/payments-direct-2/introduction/concepts/funding-methods"],
-      ],
-    },
-    {
       name: "Victory Conquest",
       account: "公开列具名虚拟账户；各主体和市场的实开结构待确认",
       capabilities: {
@@ -159,8 +135,6 @@ const onrampData = {
     },
   ],
   adjacent: [
-    { name: "Stripe", note: "嵌入式法币入金。", url: "https://stripe.com/crypto-onramp" },
     { name: "Privy", note: "钱包托管", url: "https://www.privy.io/funding" },
-    { name: "Circle Mint", note: "面向机构的稳定币铸造及赎回。", url: "https://www.circle.com/legal/user-agreement" },
   ],
 };

@@ -64,20 +64,9 @@ const englishPartnerData = {
   Lorum: {
     account: "Public offering includes named virtual, client master and escrow accounts.",
   },
-  MetaComp: {
-    account: "StableX lists multi-currency settlement. VA issuance is pending.",
-    rails: "Public material lists SWIFT and stablecoin routing. Confirm collection combinations per currency.",
-    settlement: "StableX describes fiat and stablecoin conversion. Assets, chains and custody are pending.",
-  },
   "Pave Bank": {
     account: "Confirmed multi-currency current accounts receive funds via SWIFT without virtual accounts.",
     settlement: "Public materials describe digital-asset banking. Asset, network and custody permissions are pending.",
-  },
-  Ripple: {
-    account: "Collections lists virtual accounts or dedicated deposit addresses.",
-    rails: "Confirm Collections funding rails. Check Payments Direct funding separately.",
-    pobo: "Collections offers collection on behalf of customers. Confirm the COBO contract model and POBO scope.",
-    settlement: "Confirm assets, networks and settlement directions separately for Collections and Payments Direct.",
   },
   "Victory Conquest": {
     account: "Public material lists named VAs. Confirm issuance by entity and market.",
@@ -87,7 +76,5 @@ const englishPartnerData = {
 
 const adjacentNotes = {
   "Equals Money": "Card issuer",
-  Stripe: "Embedded fiat-to-crypto on-ramp.",
   Privy: "Wallet custody",
-  "Circle Mint": "Institutional stablecoin minting and redemption.",
 };
