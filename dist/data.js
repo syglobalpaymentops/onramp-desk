@@ -31,6 +31,8 @@ const onrampData = {
     },
     {
       name: "Clear Junction",
+      entity: "Sentre Cloud Pty Ltd",
+      onboarding: true,
       account: "GBP / EUR vIBAN 挂在机构名下的主账户",
       payer: "可按获准客户分配 vIBAN；实际付款人限制待确认",
       settlement: "公开资料列出合格链上结算选项；到账资产与链待确认",
@@ -39,9 +41,8 @@ const onrampData = {
       },
       next: "确认客户分配模式、允许付款人、SEPA Instant / FPS 可开通范围及稳定币交付责任。",
       routes: [
+        ...paths("GBP", ["Faster Payments", "CHAPS", "SWIFT", "BACS"], { va: true, named: false }),
         ...paths("EUR", ["SEPA", "SEPA Instant"], { va: true, named: false }),
-        ...paths("GBP", ["Faster Payments"], { va: true, named: false }),
-        ...paths("USD", ["SWIFT"], { note: "公开多币种服务列有机构同名账户；USD vIBAN 需另行确认。" }),
       ],
       sources: [
         ["Clear Junction · 虚拟 IBAN", "https://clearjunction.com/products/virtual-iban-accounts/"],

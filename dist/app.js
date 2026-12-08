@@ -32,6 +32,7 @@ function partnerText(partner, field) {
 }
 
 function railText(rail) {
+  if (rail === "Faster Payments") return "Faster Payments (FPS)";
   return rail === "本地银行转账" ? tr("Local bank transfer", rail) : rail;
 }
 
