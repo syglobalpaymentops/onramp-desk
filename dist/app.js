@@ -1,6 +1,8 @@
 "use strict";
 
 const { partners, adjacent } = onrampData;
+const corePartners = partners.filter((partner) => !partner.infrastructure);
+const infrastructureProviders = [...partners.filter((partner) => partner.infrastructure), ...adjacent];
 const byId = (id) => document.getElementById(id);
 const allRoutes = partners.flatMap((partner) => partner.routes.map((route) => ({ va:partner.va, ...route, partner })));
 const slug = (name) => name.toLowerCase().replaceAll(" ", "-");
@@ -74,8 +76,8 @@ function definitionList(entries) {
     `<div><dt>${html(key)}</dt><dd>${value}</dd></div>`).join("")}</dl>`;
 }
 
-function select(name, title, options, selected = "") {
-  return `<label>${html(title)}<select name="${name}">${options.map(([value, text]) =>
+function select(name, title, options, selected = "", disabled = false) {
+  return `<label>${html(title)}<select name="${name}"${disabled ? " disabled" : ""}>${options.map(([value, text]) =>
     `<option value="${html(value)}"${value === selected ? " selected" : ""}>${html(text)}</option>`).join("")}</select></label>`;
 }
 
@@ -90,7 +92,7 @@ function card({ href, icon, title, description, action }) {
 
 function overview() {
   const metrics = [
-    [tr("Core partners", "核心合作方"), partners.length],
+    [tr("Core partners", "核心合作方"), corePartners.length],
     [tr("Documented collection routes", "已录入收款路径"), allRoutes.length],
     [tr("Documented funding currencies", "已录入入金币种"), allCurrencies.length],
   ];
@@ -145,15 +147,15 @@ function directory() {
 
 function renderDirectory() {
   const term = state.directory.trim().toLowerCase();
-  const core = partners.filter((partner) => [partner.name, ...(partner.aliases || []), partner.account, partnerText(partner,"account"), routeSummary(partner.routes)].join(" ").toLowerCase().includes(term));
-  const additional = adjacent.filter((partner) => [partner.name, partner.note, adjacentNotes[partner.name]].join(" ").toLowerCase().includes(term));
+  const core = corePartners.filter((partner) => [partner.name, ...(partner.aliases || []), partner.account, partnerText(partner,"account"), routeSummary(partner.routes)].join(" ").toLowerCase().includes(term));
+  const additional = infrastructureProviders.filter((partner) => [partner.name, partner.note, adjacentNotes[partner.name], routeSummary(partner.routes || [])].join(" ").toLowerCase().includes(term));
   byId("directory-results").innerHTML = `<div class="table-meta" role="status">${core.length} ${tr("core partners", "家核心合作方")}</div>
     <div class="cards">${core.map((partner) => card({
       href: partnerUrl(partner), icon: "▦", title: partner.name,
       description: partner.coreProduct ? local(partner.coreProduct) : "",
       action: tr("View profile", "查看档案"),
     })).join("")}</div>
-    ${additional.length ? `<div class="section-head"><h2>${tr("Additional infrastructure providers", "其他基础设施服务商")}</h2></div>
+    ${additional.length ? `<div class="section-head"><h2>${tr("Infrastructure providers", "基础设施服务商")}</h2></div>
       <div class="cards">${additional.map((partner) => card({
         href: partnerUrl(partner), icon:"◇", title:partner.name, description:tr(adjacentNotes[partner.name], partner.note), action:tr("View profile", "查看档案"),
       })).join("")}</div>` : ""}
@@ -192,7 +194,7 @@ function partnerDetails(partner) {
     [html(currency),html(paymentMethods(group)),currencyVAStatus(group)]);
   const status = routes.length ? collectionStatus({collectionConfirmed:routes.every((route) => route.collectionConfirmed),partner}) : "";
   const noVA = partner.va === false || routes.some((route) => route.va === false);
-  return heading("partners","",partner.name) +
+  return heading("partners",tr(adjacentNotes[partner.name] || "",partner.note || ""),partner.name) +
     `<section class="panel partner-profile">
       <div class="section-head partner-profile-header">
         <dl><dt>${tr("Account entity","开户主体")}</dt><dd>${html(partner.entity || pending())}</dd></dl>
@@ -210,11 +212,13 @@ function railsForCurrency(currency) {
 
 function finder() {
   const filters = state.finder;
+  const railOptions = filters.currency
+    ? optional(railsForCurrency(filters.currency).map((value) => [value,railText(value)]))
+    : [["",tr("Select a currency first","请先选择入金币种")]];
   return heading("finder",tr("Compare collection routes by currency, payment method and virtual account.", "按币种、付款方式和虚拟账户对比收款路径。")) +
     '<section class="panel"><form id="finder-form"><div class="filter-grid">' +
     select("currency",tr("Funding currency","入金币种"),optional(allCurrencies.map((value) => [value,value])),filters.currency) +
-    (filters.currency ? select("rail",tr("Payment method","付款方式"),
-      optional(railsForCurrency(filters.currency).map((value) => [value,railText(value)])),filters.rail) : "") +
+    select("rail",tr("Payment method","付款方式"),railOptions,filters.rail,!filters.currency) +
     select("account",tr("Virtual account","虚拟账户"),optional([["va",tr("VA required","需要 VA")]]),filters.account) +
     '</div><button class="button" type="button" data-finder-reset>' + tr("Reset filters","重置筛选") +
     '</button></form></section><div id="finder-results"></div>';

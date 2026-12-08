@@ -91,6 +91,7 @@ nav { padding: 19px 13px; }
 .controls label:has(input) { flex: 1; max-width: 400px; }
 input, select { width: 100%; min-height: 41px; border: 1px solid #cfc8b7; border-radius: 4px; background: #fbfaf7; padding: 7px 10px; }
 select { appearance: none; padding-right: 28px; background-image: linear-gradient(45deg, transparent 48%,#615944 50%),linear-gradient(135deg,#615944 49%,transparent 51%); background-position: calc(100% - 15px) 17px,calc(100% - 10px) 17px; background-size: 5px 5px; background-repeat: no-repeat; }
+select:disabled { background-color: #f0eee8; color: var(--muted); cursor: not-allowed; }
 .filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 15px; }
 .chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .status { display: inline-flex; align-items: center; gap: 5px; background: #f1efeb; color: #625b4d; padding: 3px 7px; font-weight: 620; font-size: .875rem; line-height: 1.35; border-radius: 3px; }

@@ -81,6 +81,8 @@ const onrampData = {
     },
     {
       name: "Equals Money",
+      infrastructure: true,
+      note: "发卡机构",
       account: "企业多币种 IBAN；终端客户 VA 待确认",
       routes: paths("EUR", ["SEPA Instant"], { note: "公开资料称企业多币种 IBAN 可实时接收 EUR 付款。" }),
       sources: [
@@ -158,7 +160,7 @@ const onrampData = {
   ],
   adjacent: [
     { name: "Stripe", note: "嵌入式法币入金。", url: "https://stripe.com/crypto-onramp" },
-    { name: "Privy", note: "钱包及资金接入。", url: "https://www.privy.io/funding" },
+    { name: "Privy", note: "钱包托管", url: "https://www.privy.io/funding" },
     { name: "Circle Mint", note: "面向机构的稳定币铸造及赎回。", url: "https://www.circle.com/legal/user-agreement" },
   ],
 };

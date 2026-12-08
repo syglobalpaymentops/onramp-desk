@@ -86,7 +86,8 @@ const englishPartnerData = {
 };
 
 const adjacentNotes = {
+  "Equals Money": "Card issuer",
   Stripe: "Embedded fiat-to-crypto on-ramp.",
-  Privy: "Wallet and funding interface.",
+  Privy: "Wallet custody",
   "Circle Mint": "Institutional stablecoin minting and redemption.",
 };
