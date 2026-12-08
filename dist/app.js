@@ -161,20 +161,35 @@ function renderDirectory() {
 }
 
 function routesByCurrency(routes) {
-  const values = new Map();
-  for (const { currency, rail } of routes) values.set(currency, [...(values.get(currency) || []), railText(rail)]);
-  return [...values].map(([currency, rails]) => [currency, [...new Set(rails)].join(" / ")]);
+  const groups = new Map();
+  for (const route of routes) {
+    if (!groups.has(route.currency)) groups.set(route.currency, []);
+    groups.get(route.currency).push(route);
+  }
+  return [...groups];
+}
+
+function paymentMethods(routes) {
+  return [...new Set(routes.map(({rail}) => railText(rail)))].join(" / ");
 }
 
 function routeSummary(routes) {
-  return routesByCurrency(routes).map(([currency, rails]) => currency + " · " + rails).join(tr("; ", "；"));
+  return routesByCurrency(routes).map(([currency, group]) => currency + " · " + paymentMethods(group)).join(tr("; ", "；"));
+}
+
+function currencyVAStatus(routes) {
+  if (routes.every(({va}) => va === true)) return badge("supported",tr("Has VA","有 VA"));
+  if (routes.every(({va}) => va === false)) return badge("neutral",tr("No VA","无 VA"));
+  const withVA = routes.filter(({va}) => va === true);
+  if (withVA.length) return badge("conditional",tr("VA on selected methods","部分方式有 VA")) +
+    `<div class="muted">${html(paymentMethods(withVA))}</div>`;
+  return badge("pending",tr("VA unconfirmed","VA 待确认"));
 }
 
 function partnerDetails(partner) {
-  const routes = partner.routes || [];
-  const pendingVACurrencies = new Set(routes.filter(({vaPending}) => vaPending).map(({currency}) => currency));
-  const rows = routesByCurrency(routes).map(([currency, methods]) => [html(currency),html(methods) +
-    (pendingVACurrencies.has(currency) ? ` <span class="status pending">${tr("VA pending confirmation","VA 待确认")}</span>` : "")]);
+  const routes = allRoutes.filter((route) => route.partner === partner);
+  const rows = routesByCurrency(routes).map(([currency, group]) =>
+    [html(currency),html(paymentMethods(group)),currencyVAStatus(group)]);
   const status = routes.length ? collectionStatus({collectionConfirmed:routes.every((route) => route.collectionConfirmed),partner}) : "";
   const noVA = partner.va === false || routes.some((route) => route.va === false);
   return heading("partners","",partner.name) +
@@ -184,7 +199,7 @@ function partnerDetails(partner) {
         ${noVA ? `<dl><dt>${tr("Account name","账户名")}</dt><dd>${html(partner.accountHolder || pending())}</dd></dl>` : ""}
         <div class="chips">${status}${noVA ? badge("neutral",tr("No VA","无 VA")) : ""}</div>
       </div>
-      ${rows.length ? table([tr("Collection currency","收款币种"),tr("Payment methods","付款方式")],rows) :
+      ${rows.length ? table([tr("Collection currency","收款币种"),tr("Payment methods","付款方式"),"VA"],rows) :
         `<p class="notice">${tr("No collection routes recorded.","暂无已录入的收款路径。")}</p>`}
     </section>`;
 }
