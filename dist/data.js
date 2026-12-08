@@ -163,8 +163,8 @@ const onrampData = {
     },
   ],
   adjacent: [
-    { name: "Stripe", note: "嵌入式法币买币入口。按目标市场核对付款方式、资产及钱包交付。", url: "https://stripe.com/crypto-onramp" },
-    { name: "Privy", note: "钱包及资金接入界面。核对底层资金提供方、钱包控制及支持链。", url: "https://www.privy.io/funding" },
-    { name: "Circle Mint", note: "机构铸造及赎回路径。按规则核对同名银行账户、可用通道及稳定币。", url: "https://www.circle.com/legal/user-agreement" },
+    { name: "Stripe", note: "嵌入式法币入金。", url: "https://stripe.com/crypto-onramp" },
+    { name: "Privy", note: "钱包及资金接入。", url: "https://www.privy.io/funding" },
+    { name: "Circle Mint", note: "面向机构的稳定币铸造及赎回。", url: "https://www.circle.com/legal/user-agreement" },
   ],
 };

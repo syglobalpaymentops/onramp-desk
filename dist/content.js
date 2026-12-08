@@ -97,7 +97,7 @@ const englishPartnerData = {
 };
 
 const adjacentNotes = {
-  Stripe: "Embedded fiat-to-crypto entry point. Confirm payment methods, assets and wallet delivery by market.",
-  Privy: "Wallet and funding interface. Confirm underlying providers, wallet control and supported chains.",
-  "Circle Mint": "Institutional minting and redemption. Confirm linked same-name bank accounts, rails and assets.",
+  Stripe: "Embedded fiat-to-crypto on-ramp.",
+  Privy: "Wallet and funding interface.",
+  "Circle Mint": "Institutional stablecoin minting and redemption.",
 };
