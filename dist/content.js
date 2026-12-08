@@ -56,9 +56,8 @@ const englishPartnerData = {
     next: "Confirm enablement of USD and EUR virtual accounts and each incoming rail after onboarding.",
   },
   Cybrid: {
-    account: "Public terms describe a deposit account structure. VA issuance and account name are pending.",
-    rails: "Public terms mention ACH and wire; production configuration is pending.",
-    next: "Confirm the onboarding entity, FBO structure or named VA, ACH funding mode, third-party wire and USDC delivery networks.",
+    account: "USD and CAD named virtual accounts are in onboarding scope. Activation remains pending.",
+    next: "Confirm the final contracting entity, then check currency and funding or payout enablement for each potential rail.",
   },
   "Equals Money": {
     account: "Multi-currency business IBAN. End-customer VA issuance is pending.",

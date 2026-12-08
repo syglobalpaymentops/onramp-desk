@@ -71,10 +71,16 @@ const onrampData = {
     },
     {
       name: "Cybrid",
-      account: "存款账户结构见服务条款；VA 与抬头待确认",
-      rails: "公开条款列 ACH / Wire；具体生产配置待确认",
-      next: "核对开户主体、FBO 子账户或同名 VA、ACH 入金模式、第三方 wire 与 USDC 交付链。",
-      routes: [],
+      entity: "Prime Centauri, Inc.",
+      entityNote: ["US entity · final contracting entity pending confirmation", "美国主体 · 最终签约主体待确认"],
+      coreProduct: ["Named Virtual Account & Fiat On-Ramp / Off-Ramp", "同名虚拟账户与法币入金／出金"],
+      onboarding: true,
+      account: "USD / CAD 同名虚拟账户在开户范围内，具体开通权限待确认。",
+      next: "确认最终签约主体，并逐项核对候选通道的币种、入金和出金权限。",
+      routes: [
+        ...paths("USD", ["ACH Debit", "ACH Credit", "Same-Day ACH", "FedNow", "RTP", "Domestic Wire"], { va: true, named: true }),
+        ...paths("CAD", ["EFT", "Interac e-Transfer"], { va: true, named: true }),
+      ],
       sources: [["Cybrid · 用户协议", "https://cybrid.xyz/hubfs/Legal/Cybrid_User_Agreement.pdf"]],
     },
     {

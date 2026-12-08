@@ -195,10 +195,11 @@ function partnerDetails(partner) {
     routeSummary(partner.routes || []) || partnerText(partner,"rails");
   const vaCurrencies = [...new Set((partner.routes || []).filter(({va}) => va).map(({currency}) => currency))].join(" / ");
   const potentialRails = [...new Set((partner.routes || []).map(({rail}) => railText(rail)))].join(" / ");
+  const entity = partner.entityNote ? partner.entity + " (" + local(partner.entityNote) + ")" : partner.entity;
   const profile = state.profile;
   const fields = {
     overview: [
-      ...(partner.entity ? [[tr("Entity","主体"),partner.entity]] : []),
+      ...(entity ? [[tr("Entity","主体"),entity]] : []),
       ...(partner.coreProduct ? [[tr("Core product","核心产品"),local(partner.coreProduct)]] : []),
       ...(partner.onboarding ? [
         [tr("VA currencies","VA 币种"),vaCurrencies],
@@ -209,7 +210,7 @@ function partnerDetails(partner) {
       [tr("Potential SC product applications","SC 潜在产品用途"), partner.routes?.length ? tr("Evaluate these collection routes as possible On-Ramp inputs.","评估这些收款路径作为入金环节的可行性。") : ""],
       [tr("Next confirmation","下一轮确认事项"), partnerText(partner,"next")],
     ],
-    accounts: [[tr("Account structure and ownership","账户结构与归属"),partnerText(partner,"account")],[tr("SC group entity","SC 集团签约实体"),partner.entity],[tr("Customer issuance eligibility","客户开立资格"),""]],
+    accounts: [[tr("Account structure and ownership","账户结构与归属"),partnerText(partner,"account")],[tr("SC group entity","SC 集团签约实体"),entity],[tr("Customer issuance eligibility","客户开立资格"),""]],
     currencies: [[tr("Collection currency and rail","收款币种与通道"),collection],[tr("Payout availability","付款可用性"),""],[tr("FX and VA availability by currency","各币种换汇及 VA 可用性"),""]],
     assets: [[tr("Settlement capability","结算能力"),partnerText(partner,"settlement")],[tr("USDC network","USDC 支持链"),""],[tr("USDT network","USDT 支持链"),""],[tr("Wallet model","钱包模式"),""]],
     restrictions: [[tr("Payer rules","来款规则"),partnerText(partner,"payer")],[tr("POBO / COBO","POBO／COBO"),partnerText(partner,"pobo")],[tr("Eligible customer jurisdictions","客户司法辖区"),""],[tr("KYC / customer funds","KYC／客户资金安排"),""]],
@@ -250,6 +251,7 @@ function collectionStatus(route) {
 function accountStatus(route) {
   if (route.currentAccount) return tr("Current account","活期账户");
   if (!route.va) return pending();
+  if (route.named && route.partner.onboarding) return tr("Named VA · pending activation","同名 VA · 待开通");
   return route.partner.onboarding ? tr("VA · pending activation","VA · 待开通") : tr("VA","虚拟账户");
 }
 
