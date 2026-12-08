@@ -117,11 +117,14 @@ const onrampData = {
     },
     {
       name: "Pave Bank",
-      account: "多币种运营账户与名义账户；VA 抬头和层级待确认",
-      rails: "公开列行内结算；外部入金币种与通道组合待确认",
+      account: "已确认的账户为多币种活期账户，支持 SWIFT 入金。VA 与子账户开立能力待确认。",
+      otherAccountsOnboarding: true,
       settlement: "公开列数字资产银行能力；实际支持的资产、链和托管待确认",
-      next: "确认开户法人、nominal account 的命名及资金归属、外部入金通道和数字资产权限。",
-      routes: [],
+      next: "补充在开户账户的币种，并核对第三方来款、客户准入以及稳定币交付条件。",
+      routes: [
+        "USD", "EUR", "AUD", "AED", "GEL", "AMD", "AZN", "CAD", "CHF", "CNY", "CZK", "DKK", "GBP",
+        "HKD", "HUF", "JPY", "KWD", "KZT", "MXN", "PLN", "SEK", "SGD", "THB", "TRY", "ZAR",
+      ].flatMap((currency) => paths(currency, ["SWIFT"], { currentAccount: true, collectionConfirmed: true })),
       sources: [["Pave Bank · 账户及结算", "https://pavebank.com/"]],
     },
     {

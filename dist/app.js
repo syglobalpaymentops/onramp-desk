@@ -99,8 +99,8 @@ function card({ href, icon, title, description, action }) {
 function overview() {
   const metrics = [
     [tr("Core partners", "核心合作方"), partners.length],
-    [tr("Candidate funding routes", "入金候选路径"), allRoutes.length],
-    [tr("Documented funding currencies", "有公开依据的入金币种"), allCurrencies.length],
+    [tr("Documented collection routes", "已录入收款路径"), allRoutes.length],
+    [tr("Documented funding currencies", "已录入入金币种"), allCurrencies.length],
     [tr("Confirmed for sales", "已确认可销售"), allRoutes.filter((route) => route.sales).length],
   ];
   return `<section class="hero" aria-labelledby="hero-title">
@@ -145,7 +145,7 @@ function productDetails(product) {
       [tr("Supported stablecoins and networks","稳定币及支持链"), badge()],
       [tr("Fees, limits and settlement time","费率、限额与结算时效"), badge()],
       [tr("SC sales availability","SC 销售可用性"), badge()],
-    ])}</section>${reviewSection()}`;
+    ])}</section>`;
 }
 
 function directory() {
@@ -176,35 +176,48 @@ function routeSummary(routes) {
   return [...values].map(([currency, rails]) => currency + " · " + [...new Set(rails)].join(" / ")).join(tr("; ", "；"));
 }
 
-function reviewSection() {
-  return `<section class="panel"><h2>${tr("Internal research", "内部研究")}</h2><div class="cards">${research.map(
-    ([name,en,zh,detailEn,detailZh]) => `<article class="card"><strong>${name}</strong><h3>${tr(en,zh)}</h3><p>${tr(detailEn,detailZh)}</p></article>`
-  ).join("")}</div></section>`;
+function confirmedCollectionTable(partner, routes) {
+  return `<section class="panel"><div class="section-head"><div>
+    <h2>${tr("Confirmed collection accounts","已确认的收款账户")}</h2>
+    <p>${tr(`${routes.length} currencies. Source: SC confirmation and ${html(partner.name)} account list.`, `${routes.length} 个币种，依据为 SC 确认及 ${html(partner.name)} 账户列表。`)}</p>
+    </div></div>${table(
+      [tr("Currency","币种"),tr("Account type","账户类型"),tr("Incoming rail","入金通道"),tr("Collection status","收款状态")],
+      routes.map(({currency,rail,currentAccount}) => [
+        html(currency),currentAccount ? tr("Current account","活期账户") : html(pending()),
+        html(railText(rail)),badge("supported",tr("Confirmed for collection","入金已确认")),
+      ])
+    )}</section>`;
 }
 
 function partnerDetails(partner) {
   const isCore = Boolean(partner.routes);
   const options = [["overview",tr("Overview","总览")], ["accounts",tr("Accounts","账户")], ["currencies",tr("Currencies & Rails","币种与通道")],
-    ["assets",tr("Digital Assets","数字资产")], ["restrictions",tr("Restrictions","业务限制")], ["review",tr("Research","研究")]];
+    ["assets",tr("Digital Assets","数字资产")], ["restrictions",tr("Restrictions","业务限制")]];
+  const confirmedRoutes = partner.routes?.filter(({collectionConfirmed}) => collectionConfirmed) || [];
+  const collection = confirmedRoutes.length ? tr(`${confirmedRoutes.length} confirmed currencies; see the account list below.`, `${confirmedRoutes.length} 个已确认币种，见下方账户列表。`) :
+    routeSummary(partner.routes || []) || partnerText(partner,"rails");
   const profile = state.profile;
   const fields = {
     overview: [
       [tr("Account structure","账户结构"), partnerText(partner,"account")],
-      [tr("Collection combinations","收款组合"), routeSummary(partner.routes || []) || partnerText(partner,"rails")],
-      [tr("Potential SC product applications","SC 潜在产品用途"), partner.routes?.length ? tr("Evaluate the listed public collection routes as possible On-Ramp inputs.","评估公开收款路线是否可作为潜在入金环节。") : ""],
+      [tr("Collection combinations","收款组合"), collection],
+      [tr("Potential SC product applications","SC 潜在产品用途"), partner.routes?.length ? tr("Evaluate these collection routes as possible On-Ramp inputs.","评估这些收款路径作为入金环节的可行性。") : ""],
       [tr("Next confirmation","下一轮确认事项"), partnerText(partner,"next")],
     ],
-    accounts: [[tr("VA / ownership","VA／账户归属"),partnerText(partner,"account")],[tr("SC group entity","SC 集团签约实体"),""],[tr("Customer issuance eligibility","客户开立资格"),""]],
-    currencies: [[tr("Collection currency and rail","收款币种与通道"),routeSummary(partner.routes || []) || partnerText(partner,"rails")],[tr("Payout availability","付款可用性"),""],[tr("FX and VA availability by currency","各币种换汇及 VA 可用性"),""]],
+    accounts: [[tr("Account structure and ownership","账户结构与归属"),partnerText(partner,"account")],[tr("SC group entity","SC 集团签约实体"),""],[tr("Customer issuance eligibility","客户开立资格"),""]],
+    currencies: [[tr("Collection currency and rail","收款币种与通道"),collection],[tr("Payout availability","付款可用性"),""],[tr("FX and VA availability by currency","各币种换汇及 VA 可用性"),""]],
     assets: [[tr("Settlement capability","结算能力"),partnerText(partner,"settlement")],[tr("USDC network","USDC 支持链"),""],[tr("USDT network","USDT 支持链"),""],[tr("Wallet model","钱包模式"),""]],
     restrictions: [[tr("Payer rules","来款规则"),partnerText(partner,"payer")],[tr("POBO / COBO","POBO／COBO"),partnerText(partner,"pobo")],[tr("Eligible customer jurisdictions","客户司法辖区"),""],[tr("KYC / customer funds","KYC／客户资金安排"),""]],
   };
   const sources = isCore ? partner.sources : [[tr("Official product information","官方产品资料"),partner.url]];
   return heading("partners", isCore ? partnerText(partner,"account") : tr(adjacentNotes[partner.name],partner.note),partner.name) +
-    `<div class="panel"><div class="chips">${isCore ? badge("conditional",tr("Onboarding in progress","开户中")) : ""}
-      ${badge("pending",tr("SC permissions pending","SC 权限待确认"))}${badge("pending",tr("Sales availability pending","销售可用性待确认"))}</div></div>
+    `<div class="panel"><div class="chips">${confirmedRoutes.length ? badge("supported",tr("SWIFT collection confirmed","SWIFT 入金已确认")) :
+      isCore ? badge("conditional",tr("Onboarding in progress","开户中")) : ""}
+      ${partner.otherAccountsOnboarding ? badge("conditional",tr("Other accounts in onboarding · currencies pending","另有账户开户中 · 币种待补")) : ""}
+      ${badge("pending",confirmedRoutes.length ? tr("Other permissions pending","其他权限待确认") : tr("SC permissions pending","SC 权限待确认"))}${badge("pending",tr("Sales availability pending","销售可用性待确认"))}</div></div>
     ${isCore ? `<section class="panel">${tabs("profile",options,profile)}
-      ${profile === "review" ? reviewSection() : definitionList(fields[profile].map(([key,value]) => [key,value ? html(value) : badge()]))}</section>` : ""}
+      ${definitionList(fields[profile].map(([key,value]) => [key,value ? html(value) : badge()]))}</section>` : ""}
+    ${confirmedRoutes.length && ["overview","accounts","currencies"].includes(profile) ? confirmedCollectionTable(partner,confirmedRoutes) : ""}
     <section class="panel"><h2>${tr("Sources and review","依据与审阅")}</h2>
       ${definitionList([[tr("Public research snapshot","公开资料核对日期"),reviewedOn],[tr("SC reviewer","SC 审阅人"),badge()]])}
       <ul class="sources">${sources.map(([name,url],index) => `<li><a href="${html(url)}" target="_blank" rel="noopener noreferrer">${html(tr(url.split("/")[2] + " · " + tr("Source","依据") + " " + (index+1),name))}</a></li>`).join("")}</ul>
@@ -214,16 +227,19 @@ function partnerDetails(partner) {
 function matrixValue(partner, key, scope) {
   const recorded = partner.capabilities?.[key]?.[scope];
   if (recorded) return { status: recorded.status, value: local(recorded.detail || ["",""]) };
+  const routes = scope === "approved" ? partner.routes.filter(({collectionConfirmed}) => collectionConfirmed) : partner.routes;
+  const currencies = (items) => [...new Set(items.map(({currency}) => currency))].join(", ");
   const routeField = {
-    currencies: () => [...new Set(partner.routes.map(({ currency }) => currency))].join(", "),
-    vaCurrencies: () => [...new Set(partner.routes.filter(({ va }) => va).map(({ currency }) => currency))].join(", "),
-    collection: () => routeSummary(partner.routes),
+    currencies: () => currencies(routes),
+    vaCurrencies: () => currencies(routes.filter(({va}) => va)),
+    collection: () => new Set(routes.map(({rail}) => rail)).size === 1 ? railText(routes[0].rail) + " · " + currencies(routes) : routeSummary(routes),
   }[key];
-  if (scope !== "provider") return { status:"pending", value:"" };
   if (routeField) {
-    const value = routeField();
+    const value = scope === "sales" ? "" : routeField();
+    if (value && scope === "approved") return {status:"conditional",value:tr("Confirmed incoming accounts: ","已确认入金账户：") + value};
     return { status: value ? "supported" : "pending", value };
   }
+  if (scope !== "provider") return { status:"pending", value:"" };
   if (["va","named","first","third"].includes(key)) {
     const evidence = partner.routes.map((route) => route[key]);
     if (evidence.includes(true)) return {status:"supported", value:tr("Selected documented routes", "部分公开路径")};
@@ -308,7 +324,8 @@ function finderGroups(criteria) {
     if (conditions.includes(false)) continue;
     (conditions.every(Boolean) ? matches : conditional).push(route);
   }
-  return { matches, conditional };
+  const confirmedFirst = (a,b) => Number(Boolean(b.collectionConfirmed)) - Number(Boolean(a.collectionConfirmed));
+  return { matches:matches.sort(confirmedFirst), conditional:conditional.sort(confirmedFirst) };
 }
 
 function renderFinder() {
@@ -319,8 +336,8 @@ function renderFinder() {
     return `<article class="result">
       <div><a href="${partnerUrl(route.partner)}"><strong>${html(route.partner.name)}</strong></a><p>${html(route.currency)} · ${html(railText(route.rail))}</p></div>
       <p>${html(note || partnerText(route.partner,"account"))}</p>
-      <div class="chips">${badge("supported",tr("Public route","公开路径"))}
-      ${route.approved ? badge("supported",tr("SC approved","SC 已获批")) : badge("pending",tr("SC approval pending","SC 审批待确认"))}
+      <div class="chips">${route.collectionConfirmed ? badge("supported",tr("Collection confirmed","入金已确认")) : badge("supported",tr("Public route","公开路径"))}
+      ${route.approved ? badge("supported",tr("SC approved","SC 已获批")) : badge("pending",route.collectionConfirmed ? tr("Other permissions pending","其他权限待确认") : tr("SC approval pending","SC 审批待确认"))}
       ${route.sales ? badge("supported",tr("Available for sales","可销售")) : badge("pending",tr("Sales pending","销售待确认"))}</div>
     </article>`;
   }).join("")}</div>`;
@@ -332,8 +349,8 @@ function renderFinder() {
 }
 
 function coverage() {
-  return heading("coverage",tr("Published funding currencies and rails. End-customer geography requires separate confirmation.","列出公开入金币种与通道。终端客户可服务地区需另行确认。")) +
-    table([tr("Funding currency","入金币种"),tr("Published collection rails","公开收款通道"),tr("Partners with public evidence","有公开依据的合作方"),tr("Customer jurisdictions","客户司法辖区")],
+  return heading("coverage",tr("Documented funding currencies and rails. End-customer geography requires separate confirmation.","列出已录入的入金币种与通道。终端客户可服务地区需另行确认。")) +
+    table([tr("Funding currency","入金币种"),tr("Documented collection rails","已录入收款通道"),tr("Partners","合作方"),tr("Customer jurisdictions","客户司法辖区")],
       allCurrencies.map((currency) => {
         const routes = allRoutes.filter((route) => route.currency === currency);
         return [currency,html([...new Set(routes.map(({rail})=>railText(rail)))].join(" / ")),
@@ -343,7 +360,7 @@ function coverage() {
 
 function railsPage() {
   const rails = [...new Set(allRoutes.map(({rail}) => rail))].sort((a,b)=>railText(a).localeCompare(railText(b)));
-  return heading("rails",tr("Review specific currency and collection rail combinations from provider materials.","按合作方公开资料核对币种与收款通道的实际组合。")) +
+  return heading("rails",tr("Review collection routes documented by providers or confirmed for SC accounts.","查看合作方公开或 SC 账户已确认的币种与收款通道组合。")) +
     table([tr("Rail","通道"),tr("Collection currencies","收款币种"),tr("Payout availability","付款可用性"),tr("Check candidate routes","查询候选路径")],
       rails.map((rail) => {
         const currencies = [...new Set(allRoutes.filter((route) => route.rail === rail).map(({currency}) => currency))];
@@ -374,7 +391,7 @@ function guide() {
   ];
   return heading("guide",tr("Use the same route record for sales, technical delivery and compliance review.","销售、技术交付及合规评审共同核对同一条路径。")) +
     `<section class="panel"><div class="cards">${steps.map(([title,text])=>`<article class="card"><h3>${title}</h3><p>${text}</p></article>`).join("")}</div>
-    <div class="actions" style="margin-top:14px">${link("#finder",tr("Open Product Finder","打开产品查询"),"primary")}</div></section>${reviewSection()}`;
+    <div class="actions" style="margin-top:14px">${link("#finder",tr("Open Product Finder","打开产品查询"),"primary")}</div></section>`;
 }
 
 const views = { overview, products:catalogue, finder, partners:directory, matrix, coverage, rails:railsPage, assets:assetsPage, pricing, guide };

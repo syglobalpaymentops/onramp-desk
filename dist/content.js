@@ -121,10 +121,9 @@ const englishPartnerData = {
     next: "Confirm whether the onboarding is for StableX or CAMP. Request collection details by currency, account title and wallet configuration.",
   },
   "Pave Bank": {
-    account: "Multi-currency operational and nominal accounts. VA naming and hierarchy are pending.",
-    rails: "On-us settlement is described publicly. External funding currencies and rails are pending.",
+    account: "Confirmed multi-currency current accounts receive funds via SWIFT. Virtual account and sub-account issuance are pending confirmation.",
     settlement: "Public materials describe digital-asset banking. Asset, network and custody permissions are pending.",
-    next: "Confirm the contracting entity, nominal account beneficiary and funds ownership, external funding rails and digital asset permissions.",
+    next: "Add the currencies for accounts still in onboarding. Confirm third-party funding, customer eligibility and stablecoin delivery conditions.",
   },
   Ripple: {
     account: "Collections lists virtual accounts or dedicated deposit addresses.",
@@ -153,9 +152,3 @@ const adjacentNotes = {
   Privy: "Wallet and funding interface. Confirm underlying providers, wallet control and supported chains.",
   "Circle Mint": "Institutional minting and redemption. Confirm linked same-name bank accounts, rails and assets.",
 };
-
-const research = [
-  ["Kevin", "Product & Commercial", "产品与商务", "Validate customer use cases, currency and rail combinations, beneficiary names, pricing, limits and sales language.", "确认客户场景、币种通道组合、账户抬头、费率、限额及销售话术。"],
-  ["QQ", "IT, Cybersecurity & Wallet", "IT、网防与钱包", "Confirm API and production access, webhooks, reconciliation, returns, wallet controls and stablecoin delivery.", "确认 API 与生产权限、通知、对账、退汇、钱包控制和稳定币交付。"],
-  ["David", "Legal, Regulatory & Compliance", "法务、监管与合规", "Confirm contracting entity, eligible regions, KYC/KYB, third-party payments, POBO/COBO and responsibilities for funds.", "确认签约主体、适用地区、KYC/KYB、第三方来款、POBO/COBO 及资金流责任。"],
-];
