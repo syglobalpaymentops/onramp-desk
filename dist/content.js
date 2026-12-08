@@ -57,7 +57,7 @@ const englishPartnerData = {
   },
   Cybrid: {
     account: "USD and CAD named virtual accounts are in onboarding scope. Activation remains pending.",
-    next: "Confirm the final contracting entity, then check currency and funding or payout enablement for each potential rail.",
+    next: "Confirm the currency and funding or payout enablement for each potential rail.",
   },
   "Equals Money": {
     account: "Multi-currency business IBAN. End-customer VA issuance is pending.",

@@ -195,7 +195,7 @@ function partnerDetails(partner) {
     routeSummary(partner.routes || []) || partnerText(partner,"rails");
   const vaCurrencies = [...new Set((partner.routes || []).filter(({va}) => va).map(({currency}) => currency))].join(" / ");
   const potentialRails = [...new Set((partner.routes || []).map(({rail}) => railText(rail)))].join(" / ");
-  const entity = partner.entityNote ? partner.entity + " (" + local(partner.entityNote) + ")" : partner.entity;
+  const { entity } = partner;
   const profile = state.profile;
   const fields = {
     overview: [
