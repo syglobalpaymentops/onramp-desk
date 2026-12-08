@@ -2,7 +2,7 @@
 
 const { partners, adjacent } = onrampData;
 const byId = (id) => document.getElementById(id);
-const allRoutes = partners.flatMap((partner) => partner.routes.map((route) => ({ ...route, partner })));
+const allRoutes = partners.flatMap((partner) => partner.routes.map((route) => ({ va:partner.va, ...route, partner })));
 const slug = (name) => name.toLowerCase().replaceAll(" ", "-");
 const partnerUrl = (partner) => "#partners/" + slug(partner.name);
 const productUrl = (product) => "#products/" + product.id;
@@ -148,7 +148,7 @@ function directory() {
 
 function renderDirectory() {
   const term = state.directory.trim().toLowerCase();
-  const core = partners.filter((partner) => [partner.name, partner.account, partnerText(partner,"account"), routeSummary(partner.routes)].join(" ").toLowerCase().includes(term));
+  const core = partners.filter((partner) => [partner.name, ...(partner.aliases || []), partner.account, partnerText(partner,"account"), routeSummary(partner.routes)].join(" ").toLowerCase().includes(term));
   const additional = adjacent.filter((partner) => [partner.name, partner.note, adjacentNotes[partner.name]].join(" ").toLowerCase().includes(term));
   byId("directory-results").innerHTML = `<div class="table-meta" role="status">${core.length} ${tr("core partners", "家核心合作方")}</div>
     <div class="cards">${core.map((partner) => card({
@@ -177,11 +177,14 @@ function partnerDetails(partner) {
   const routes = partner.routes || [];
   const rows = routesByCurrency(routes).map(([currency, methods]) => [html(currency),html(methods)]);
   const status = routes.length ? collectionStatus({collectionConfirmed:routes.every((route) => route.collectionConfirmed),partner}) : "";
+  const noVA = partner.va === false || routes.some((route) => route.va === false);
   return heading("partners","",partner.name) +
     `<section class="panel partner-profile">
       <div class="section-head partner-profile-header">
         <dl><dt>${tr("Account entity","开户主体")}</dt><dd>${html(partner.entity || pending())}</dd></dl>
+        ${noVA ? `<dl><dt>${tr("Account name","账户名")}</dt><dd>${html(partner.accountHolder || pending())}</dd></dl>` : ""}
         <div class="chips">${status}
+        ${noVA ? badge("neutral",tr("No VA","无 VA")) : ""}
         ${partner.otherAccountsOnboarding ? badge("conditional",tr("Other accounts in onboarding","另有账户开户中")) : ""}</div>
       </div>
       ${rows.length ? table([tr("Collection currency","收款币种"),tr("Payment methods","付款方式")],rows) :
@@ -206,12 +209,14 @@ function finder() {
 }
 
 function collectionStatus(route) {
+  if (route.partner.accountOpened) return badge("supported",tr("Account open","已开户"));
   if (route.collectionConfirmed) return badge("supported",tr("Collection confirmed","入金已确认"));
   if (route.partner.onboarding) return badge("conditional",tr("Under Onboarding","开户中"));
   return badge("pending",tr("Public information","公开资料"));
 }
 
 function accountStatus(route) {
+  if (route.va === false) return tr("No VA","无 VA");
   if (route.currentAccount) return tr("Current account","活期账户");
   if (!route.va) return pending();
   if (route.named && route.partner.onboarding) return tr("Named VA · pending activation","同名 VA · 待开通");
@@ -228,7 +233,9 @@ function renderFinder() {
   ).sort((left,right) => priority(right) - priority(left));
   const rows = routes.map((route) => [
     '<a href="' + partnerUrl(route.partner) + '">' + html(route.partner.name) + '</a>',
-    html(route.currency),html(railText(route.rail)),html(accountStatus(route)),collectionStatus(route),
+    html(route.currency),html(railText(route.rail)),
+    html(accountStatus(route)) + (route.va === false ? `<div class="muted">${tr("Account name","账户名")} · ${html(route.partner.accountHolder || pending())}</div>` : ""),
+    collectionStatus(route),
   ]);
   byId("finder-results").innerHTML = '<p class="table-meta" role="status">' + routes.length +
     tr(" collection routes"," 条收款路径") + '</p>' + (rows.length ?
@@ -271,7 +278,8 @@ function render(focus = false) {
   const id = Object.hasOwn(views,requested) ? requested : "overview";
   const item = navigation.find(([key]) => key === id);
   let view = views[id];
-  const partner = id === "partners" && [...partners,...adjacent].find(({name}) => slug(name) === sub);
+  const partner = id === "partners" && [...partners,...adjacent].find(({name,aliases = []}) =>
+    [name,...aliases].some((value) => slug(value) === sub));
   const product = id === "products" && productCatalogue.find(({id:productId}) => productId === sub);
   if (partner) view = () => partnerDetails(partner);
   if (product) view = () => productDetails(product);

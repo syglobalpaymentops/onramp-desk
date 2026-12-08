@@ -63,9 +63,8 @@ const englishPartnerData = {
     account: "Multi-currency business IBAN. End-customer VA issuance is pending.",
     next: "Confirm the contracting entity, EUR collection from third parties, end-customer VAs and potential stablecoin integration.",
   },
-  GLBank: {
-    account: "Public reference under Green Link Digital Bank (GLDB). Exact entity and sub-account model are pending.",
-    next: "Match the entity against onboarding records, then confirm business accounts, VAs, client funds handling and stablecoin restrictions.",
+  GLDB: {
+    account: "Open account with USD and SGD collection via SWIFT.",
   },
   Lorum: {
     account: "Public offering includes named virtual, client master and escrow accounts.",
@@ -78,7 +77,7 @@ const englishPartnerData = {
     next: "Confirm whether the onboarding is for StableX or CAMP. Request collection details by currency, account title and wallet configuration.",
   },
   "Pave Bank": {
-    account: "Confirmed multi-currency current accounts receive funds via SWIFT. Virtual account and sub-account issuance are pending confirmation.",
+    account: "Confirmed multi-currency current accounts receive funds via SWIFT without virtual accounts.",
     settlement: "Public materials describe digital-asset banking. Asset, network and custody permissions are pending.",
     next: "Add the currencies for accounts still in onboarding. Confirm third-party funding, customer eligibility and stablecoin delivery conditions.",
   },
