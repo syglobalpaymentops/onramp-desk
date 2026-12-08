@@ -11,6 +11,10 @@ const onrampData = {
       account: "按客户创建 VA；各通道的收款抬头待确认",
       payer: "EEA 条款列有第三方汇入虚拟 IBAN 的场景；其他通道待确认",
       settlement: "公开案例支持 USD 转 USDC；可用币、链与钱包类型按路径核对",
+      capabilities: {
+        onramp: { provider: { status: "supported", detail: ["Fiat funding with conversion to a configured destination", "支持法币入金后转换至指定目的地"] } },
+        usdc: { provider: { status: "conditional", detail: ["Published USD-to-USDC use case; confirm corridor and network", "公开案例为 USD 转 USDC；路径及链待确认"] } },
+      },
       next: "核对签约实体下可开的 VA、收款抬头、各通道第三方付款政策和稳定币交付配置。",
       routes: [
         ...paths("USD", ["ACH", "Wire"], { va: true }),
@@ -30,6 +34,9 @@ const onrampData = {
       account: "GBP / EUR vIBAN 挂在机构名下的主账户",
       payer: "可按获准客户分配 vIBAN；实际付款人限制待确认",
       settlement: "公开资料列出合格链上结算选项；到账资产与链待确认",
+      capabilities: {
+        issuance: { provider: { status: "supported", detail: ["API-managed virtual IBANs", "可通过 API 管理虚拟 IBAN"] } },
+      },
       next: "确认客户分配模式、允许付款人、SEPA Instant / FPS 可开通范围及稳定币交付责任。",
       routes: [
         ...paths("EUR", ["SEPA", "SEPA Instant"], { va: true, named: false }),
@@ -120,6 +127,10 @@ const onrampData = {
     {
       name: "Ripple",
       account: "Collections 支持虚拟账户或独立充值地址",
+      capabilities: {
+        va: { provider: { status: "supported", detail: ["Ripple Collections", "Ripple Collections 产品"] } },
+        api: { provider: { status: "supported", detail: ["Collections API", "Collections API"] } },
+      },
       rails: "核对 Collections 的入金通道；Payments Direct 的资金配置单独确认",
       pobo: "Collections 有代收功能；COBO 签约模型及 POBO 权限待确认",
       settlement: "Collections 与 Payments Direct 路径分别核对资产、链与结算方向",
@@ -133,6 +144,9 @@ const onrampData = {
     {
       name: "Victory Conquest",
       account: "公开列具名虚拟账户；各主体和市场的实开结构待确认",
+      capabilities: {
+        va: { provider: { status: "supported", detail: ["Named virtual accounts listed publicly", "公开资料列具名虚拟账户"] } },
+      },
       rails: "公开列本地收付；币种与通道组合待确认",
       next: "确认签约主体、客户账户抬头、属地与币种清单、第三方资金权限及稳定币交付安排。",
       routes: [],
