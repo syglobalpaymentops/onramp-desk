@@ -92,11 +92,7 @@ nav { padding: 19px 13px; }
 input, select { width: 100%; min-height: 41px; border: 1px solid #cfc8b7; border-radius: 4px; background: #fbfaf7; padding: 7px 10px; }
 select { appearance: none; padding-right: 28px; background-image: linear-gradient(45deg, transparent 48%,#615944 50%),linear-gradient(135deg,#615944 49%,transparent 51%); background-position: calc(100% - 15px) 17px,calc(100% - 10px) 17px; background-size: 5px 5px; background-repeat: no-repeat; }
 .filter-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 15px; }
-.chips, .tabs { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.tabs { padding: 0 0 13px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
-.chip, .tab { background: #fff; border: 1px solid var(--line); border-radius: 4px; min-height: 36px; padding: 5px 10px; font-size: .875rem; }
-.chip:hover, .tab:hover { background: #f5efe1; }
-.tab[aria-pressed="true"] { background: #eee8d8; border-color: #c7b589; font-weight: 710; }
+.chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .status { display: inline-flex; align-items: center; gap: 5px; background: #f1efeb; color: #625b4d; padding: 3px 7px; font-weight: 620; font-size: .875rem; line-height: 1.35; border-radius: 3px; }
 .status.supported { background: #e8efe7; color: #36533c; }
 .status.conditional { background: #f3e9cf; color: #6b5026; }
@@ -116,6 +112,12 @@ tbody tr:last-child > * { border-bottom: 0; }
 .details-grid div { border: 1px solid var(--line); padding: 11px; }
 .details-grid dt { font-size: .875rem; color: var(--muted); margin-bottom: 4px; }
 .details-grid dd { margin: 0; }
+.partner-profile-header { align-items: flex-start; flex-wrap: wrap; }
+.partner-profile-header dl { margin: 0; }
+.partner-profile-header dt { color: var(--muted); font-size: .875rem; }
+.partner-profile-header dd { margin: 2px 0 0; font-weight: 680; }
+.partner-profile table { min-width: 0; }
+.partner-profile tbody th { width: 8rem; }
 .footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); padding: 18px clamp(18px, 3.1vw, 46px); color: var(--muted); font-size: .875rem; }
 @media (max-width: 1050px) {
   :root { --sidebar: 207px; }

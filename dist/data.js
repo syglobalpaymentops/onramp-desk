@@ -78,7 +78,7 @@ const onrampData = {
       account: "USD / CAD 同名虚拟账户在开户范围内，具体开通权限待确认。",
       next: "逐项核对候选通道的币种、入金和出金权限。",
       routes: [
-        ...paths("USD", ["ACH Debit", "ACH Credit", "Same-Day ACH", "FedNow", "RTP", "Domestic Wire"], { va: true, named: true }),
+        ...paths("USD", ["ACH", "FedNow", "RTP", "Domestic Wire"], { va: true, named: true }),
         ...paths("CAD", ["EFT", "Interac e-Transfer"], { va: true, named: true }),
       ],
       sources: [["Cybrid · 用户协议", "https://cybrid.xyz/hubfs/Legal/Cybrid_User_Agreement.pdf"]],

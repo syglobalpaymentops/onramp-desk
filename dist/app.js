@@ -11,7 +11,6 @@ const state = {
   lang: "en",
   directory: "",
   finder: {},
-  profile: "overview",
 };
 try { if (localStorage.getItem("sc-language") === "zh") state.lang = "zh"; } catch { /* File previews may disable storage. */ }
 
@@ -82,11 +81,6 @@ function select(name, title, options, selected = "") {
 
 function optional(values, prompt = tr("Any", "不限")) {
   return [["", prompt], ...values];
-}
-
-function tabs(control, options, currentValue) {
-  return `<div class="tabs">${options.map(([value, title]) =>
-    `<button class="tab" type="button" data-${control}="${html(value)}" aria-pressed="${value === currentValue}">${html(title)}</button>`).join("")}</div>`;
 }
 
 function card({ href, icon, title, description, action }) {
@@ -169,51 +163,43 @@ function renderDirectory() {
     ${!core.length && !additional.length ? `<p class="notice">${tr("No partners match this search.", "没有匹配此搜索的合作方。")}</p>` : ""}`;
 }
 
-function routeSummary(routes) {
+function routesByCurrency(routes) {
   const values = new Map();
   for (const { currency, rail } of routes) values.set(currency, [...(values.get(currency) || []), railText(rail)]);
-  return [...values].map(([currency, rails]) => currency + " · " + [...new Set(rails)].join(" / ")).join(tr("; ", "；"));
+  return [...values].map(([currency, rails]) => [currency, [...new Set(rails)].join(" / ")]);
+}
+
+function routeSummary(routes) {
+  return routesByCurrency(routes).map(([currency, rails]) => currency + " · " + rails).join(tr("; ", "；"));
 }
 
 function partnerDetails(partner) {
-  const isCore = Boolean(partner.routes);
-  const options = [["overview",tr("Overview","总览")], ["accounts",tr("Accounts","账户")], ["currencies",tr("Currencies","币种")],
-    ["assets",tr("Digital Assets","数字资产")], ["restrictions",tr("Restrictions","业务限制")]];
   const routes = partner.routes || [];
-  const currencies = (items) => [...new Set(items.map(({currency}) => currency))].join(" / ");
-  const confirmedCurrencies = currencies(routes.filter(({collectionConfirmed}) => collectionConfirmed));
-  const vaCurrencies = currencies(routes.filter(({va}) => va));
-  const collectionCurrencies = confirmedCurrencies || currencies(routes);
-  const collectionLabel = confirmedCurrencies ? tr("Confirmed collection currencies","已确认收款币种") : tr("Collection currencies","收款币种");
-  const { entity } = partner;
-  const profile = state.profile;
-  const fields = {
-    overview: [
-      ...(entity ? [[tr("Entity","主体"),entity]] : []),
-      ...(partner.coreProduct ? [[tr("Core product","核心产品"),local(partner.coreProduct)]] : []),
-      vaCurrencies ? [tr("VA currencies","VA 币种"),vaCurrencies] : [collectionLabel,collectionCurrencies],
-    ],
-    accounts: [[tr("SC group entity","SC 集团签约实体"),entity],[tr("Customer issuance eligibility","客户开立资格"),""]],
-    currencies: [[collectionLabel,collectionCurrencies],[tr("VA currencies","VA 币种"),vaCurrencies]],
-    assets: [[tr("Settlement capability","结算能力"),partnerText(partner,"settlement")],[tr("USDC network","USDC 支持链"),""],[tr("USDT network","USDT 支持链"),""],[tr("Wallet model","钱包模式"),""]],
-    restrictions: [[tr("Payer rules","来款规则"),partnerText(partner,"payer")],[tr("POBO / COBO","POBO／COBO"),partnerText(partner,"pobo")],[tr("Eligible customer jurisdictions","客户司法辖区"),""],[tr("KYC / customer funds","KYC／客户资金安排"),""]],
-  };
-  return heading("partners", isCore ? "" : tr(adjacentNotes[partner.name],partner.note),partner.name) +
-    `<div class="panel"><div class="chips">${confirmedCurrencies ? badge("supported",tr("Collection confirmed","入金已确认")) :
-      isCore ? badge("conditional",tr("Under Onboarding","开户中")) : ""}
-      ${partner.otherAccountsOnboarding ? badge("conditional",tr("Other accounts in onboarding · currencies pending","另有账户开户中 · 币种待补")) : ""}
-      ${badge("pending",confirmedCurrencies ? tr("Other permissions pending","其他权限待确认") : tr("SC permissions pending","SC 权限待确认"))}${badge("pending",tr("Sales availability pending","销售可用性待确认"))}</div></div>
-    ${isCore ? `<section class="panel">${tabs("profile",options,profile)}
-      ${definitionList(fields[profile].map(([key,value]) => [key,value ? html(value) : badge()]))}</section>` : ""}`;
+  const rows = routesByCurrency(routes).map(([currency, methods]) => [html(currency),html(methods)]);
+  const status = routes.length ? collectionStatus({collectionConfirmed:routes.every((route) => route.collectionConfirmed),partner}) : "";
+  return heading("partners","",partner.name) +
+    `<section class="panel partner-profile">
+      <div class="section-head partner-profile-header">
+        <dl><dt>${tr("Account entity","开户主体")}</dt><dd>${html(partner.entity || pending())}</dd></dl>
+        <div class="chips">${status}
+        ${partner.otherAccountsOnboarding ? badge("conditional",tr("Other accounts in onboarding","另有账户开户中")) : ""}</div>
+      </div>
+      ${rows.length ? table([tr("Collection currency","收款币种"),tr("Payment methods","付款方式")],rows) :
+        `<p class="notice">${tr("No collection routes recorded.","暂无已录入的收款路径。")}</p>`}
+    </section>`;
+}
+
+function railsForCurrency(currency) {
+  return [...new Set(allRoutes.filter((route) => route.currency === currency).map(({rail}) => rail))].sort();
 }
 
 function finder() {
   const filters = state.finder;
-  const rails = [...new Set(allRoutes.filter(({currency}) => !filters.currency || currency === filters.currency).map(({rail}) => rail))].sort();
   return heading("finder",tr("Compare collection routes by currency, payment method and virtual account.", "按币种、付款方式和虚拟账户对比收款路径。")) +
     '<section class="panel"><form id="finder-form"><div class="filter-grid">' +
     select("currency",tr("Funding currency","入金币种"),optional(allCurrencies.map((value) => [value,value])),filters.currency) +
-    select("rail",tr("Payment method","付款方式"),optional(rails.map((value) => [value,railText(value)])),filters.rail) +
+    (filters.currency ? select("rail",tr("Payment method","付款方式"),
+      optional(railsForCurrency(filters.currency).map((value) => [value,railText(value)])),filters.rail) : "") +
     select("account",tr("Virtual account","虚拟账户"),optional([["va",tr("VA required","需要 VA")]]),filters.account) +
     '</div><button class="button" type="button" data-finder-reset>' + tr("Reset filters","重置筛选") +
     '</button></form></section><div id="finder-results"></div>';
@@ -253,10 +239,11 @@ function renderFinder() {
 function railsPage() {
   const rails = [...new Set(allRoutes.map(({rail}) => rail))].sort((a,b)=>railText(a).localeCompare(railText(b)));
   return heading("rails",tr("Review confirmed, publicly documented and onboarding collection routes by currency.","按币种查看已确认、公开资料及开户中的收款通道。")) +
-    table([tr("Rail","通道"),tr("Collection currencies","收款币种"),tr("Payout availability","付款可用性"),tr("Check candidate routes","查询候选路径")],
+    table([tr("Rail","通道"),tr("Collection currencies","收款币种"),tr("Payout availability","付款可用性")],
       rails.map((rail) => {
         const currencies = [...new Set(allRoutes.filter((route) => route.rail === rail).map(({currency}) => currency))];
-        return [html(railText(rail)),html(currencies.join(", ")),badge(),`<a href="#finder?${new URLSearchParams({rail})}">${tr("Open finder","打开查询")}</a>`];
+        const links = currencies.map((currency) => `<a href="#finder?${new URLSearchParams({currency,rail})}">${html(currency)}</a>`);
+        return [html(railText(rail)),links.join(", "),badge()];
       }),true);
 }
 
@@ -292,7 +279,10 @@ function render(focus = false) {
     state.finderHash = location.hash;
     const params = new URLSearchParams(query);
     const account = params.get("account");
-    state.finder = {currency:params.get("currency") || "", rail:params.get("rail") || "", account:["va","named"].includes(account) ? "va" : ""};
+    const currency = allCurrencies.includes(params.get("currency")) ? params.get("currency") : "";
+    const requestedRail = params.get("rail") || "";
+    const rail = /\bACH\b/i.test(requestedRail) ? "ACH" : requestedRail;
+    state.finder = {currency, rail:railsForCurrency(currency).includes(rail) ? rail : "", account:["va","named"].includes(account) ? "va" : ""};
   }
   document.documentElement.lang = tr("en","zh-CN");
   document.title = label(item) + " | Sentre Cloud Product Intelligence";
@@ -331,17 +321,13 @@ document.addEventListener("click",(event) => {
     if (event.target.closest(".nav-link, .brand")) closeMenu();
     return;
   }
-  const { language, profile, finderReset } = button.dataset;
+  const { language, finderReset } = button.dataset;
   if (language) {
     state.lang = language;
     try { localStorage.setItem("sc-language",language); } catch { /* Optional preference persistence. */ }
     render();
   } else if (button.id === "menu") {
     button.setAttribute("aria-expanded",String(byId("sidebar").classList.toggle("open")));
-  } else if (profile) {
-    state.profile = profile;
-    render();
-    document.querySelector('[data-profile="' + profile + '"]').focus();
   } else if (finderReset !== undefined) {
     state.finder = {};
     render();
@@ -361,7 +347,7 @@ document.addEventListener("change",(event) => {
     const name = event.target.name;
     state.finder[name] = event.target.value;
     if (name === "currency") {
-      if (!allRoutes.some(({currency,rail}) => (!state.finder.currency || currency === state.finder.currency) && rail === state.finder.rail)) {
+      if (!railsForCurrency(state.finder.currency).includes(state.finder.rail)) {
         state.finder.rail = "";
       }
       render();
@@ -380,7 +366,6 @@ document.addEventListener("keydown",(event) => {
   }
 });
 window.addEventListener("hashchange",() => {
-  state.profile = "overview";
   closeMenu();
   render(true);
 });
