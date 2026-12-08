@@ -3,14 +3,11 @@
 const navigation = [
   ["overview", "◈", "Overview", "总览"],
   ["products", "▤", "Product Catalogue", "产品目录"],
-  ["finder", "⌕", "Product Finder", "产品查询"],
+  ["finder", "⌕", "Collection Finder", "收款查询"],
   ["partners", "▦", "Partner Directory", "合作方目录"],
-  ["matrix", "▥", "Capability Matrix", "能力矩阵"],
-  ["coverage", "◎", "Global Coverage", "全球覆盖"],
   ["rails", "⇄", "Payment Rails", "支付通道"],
   ["assets", "◇", "Digital Assets", "数字资产"],
   ["pricing", "≡", "Pricing & Limits", "费用与限额"],
-  ["guide", "▣", "Sales Guide", "销售指引"],
 ];
 
 const productCatalogue = [
@@ -26,55 +23,16 @@ const productCatalogue = [
   { id: "embedded", name: ["Embedded Finance", "嵌入式金融"], summary: ["Evaluate API integration, onboarding responsibilities and operating models.", "评估 API 接入、开户责任及合作模式。"] },
 ];
 
-const matrixGroups = [
-  { id: "accounts", name: ["Accounts", "账户"], columns: [
-    ["account", "VA structure", "VA 结构"], ["va", "Virtual account", "虚拟账户"], ["named", "Named end-customer VA", "终端客户同名 VA"],
-    ["individual", "Individual VA", "个人 VA"], ["corporate", "Corporate VA", "企业 VA"], ["multiAccount", "Multi-currency account", "多币种账户"],
-    ["iban", "Dedicated IBAN", "独立 IBAN"], ["localDetails", "Local bank details", "本地账户资料"], ["fbo", "FBO account", "FBO 账户"],
-    ["pooled", "Pooled account", "归集账户"], ["issuance", "API account issuance", "API 开户"],
-  ] },
-  { id: "currencies", name: ["Currencies", "币种"], columns: [
-    ["currencies", "Collection currencies", "收款币种"], ["payoutCurrencies", "Payout currencies", "付款币种"],
-    ["vaCurrencies", "VA currencies", "VA 币种"], ["fxCurrencies", "FX availability", "换汇币种"],
-  ] },
-  { id: "rails", name: ["Payment Rails", "支付通道"], columns: [
-    ["collection", "Collection rails", "收款通道"], ["payout", "Payout rails", "付款通道"],
-  ] },
-  { id: "assets", name: ["Digital Assets", "数字资产"], columns: [
-    ["settlement", "Settlement capability", "结算能力"], ["onramp", "Fiat on-ramp", "法币入金"], ["offramp", "Fiat off-ramp", "法币出金"],
-    ["usdc", "USDC", "USDC"], ["usdt", "USDT", "USDT"], ["conversion", "Stablecoin conversion", "稳定币兑换"],
-    ["automatic", "Automatic conversion", "自动兑换"], ["external", "External wallet transfer", "外部钱包转账"],
-    ["embeddedWallet", "Embedded wallet", "嵌入式钱包"], ["custody", "Custodial wallet", "托管钱包"], ["nonCustody", "Non-custodial wallet", "非托管钱包"],
-  ] },
-  { id: "chains", name: ["Networks", "区块链网络"], columns: [
-    ["usdcChain", "USDC networks", "USDC 支持链"], ["usdtChain", "USDT networks", "USDT 支持链"], ["otherChain", "Other asset networks", "其他资产支持链"],
-  ] },
-  { id: "eligibility", name: ["Customer Eligibility", "客户准入"], columns: [
-    ["individualCustomer", "Individuals", "个人客户"], ["businessCustomer", "Businesses", "企业客户"],
-    ["wholesaleCustomer", "Wholesale / HNW", "批发／高净值"], ["jurisdiction", "Eligible jurisdictions", "客户司法管辖区"],
-    ["restrictedIndustry", "Restricted industries", "限制行业"], ["onboarding", "KYC / onboarding model", "KYC／开户模式"],
-    ["holding", "Customer funds holding", "客户资金保管"],
-  ] },
-  { id: "restrictions", name: ["Payment Restrictions", "付款限制"], columns: [
-    ["payer", "Collection rules", "来款规则"], ["first", "First-party collection", "第一方收款"], ["third", "Third-party collection", "第三方收款"],
-    ["firstPayout", "First-party payout", "第一方付款"], ["thirdPayout", "Third-party payout", "第三方付款"],
-    ["pobo", "POBO / COBO scope", "POBO／COBO 范围"],
-  ] },
-  { id: "pricing", name: ["Commercial Terms", "商业条件"], columns: [
-    ["openingFee", "Account opening", "开户费"], ["vaFee", "VA issuance", "VA 开立费"], ["maintenanceFee", "Maintenance / minimum monthly", "月费／最低月费"],
-    ["collectionFee", "Collection / payout", "收付费用"], ["fxSpread", "FX spread", "外汇点差"],
-    ["cryptoFee", "Conversion / network fees", "兑换／网络费用"], ["balance", "Minimum balance", "最低余额"], ["limits", "Transaction and period limits", "单笔及周期限额"],
-  ] },
-  { id: "operations", name: ["Operations", "运营"], columns: [
-    ["processing", "Processing / settlement time", "处理及结算时效"], ["cutoff", "Cut-off / weekends", "截单／周末"],
-    ["tracking", "Tracking / confirmation", "追踪／凭证"], ["statements", "Statements", "对账单"],
-    ["refund", "Returns / refunds / recalls", "退汇／退款／追回"],
-  ] },
-  { id: "integration", name: ["Integration", "集成"], columns: [
-    ["api", "API / webhooks", "API／Webhook"], ["portal", "Portal", "操作后台"],
-    ["whiteLabel", "White label / embedded", "白标／嵌入式"], ["model", "Referral / direct model", "推荐／直签模式"],
-    ["sandbox", "Sandbox", "测试环境"], ["subAccount", "Sub-account management", "子账户管理"],
-  ] },
+const pricingRows = [
+  ["Account opening", "开户费"],
+  ["VA issuance", "VA 开立费"],
+  ["Maintenance / minimum monthly", "月费／最低月费"],
+  ["Collection / payout", "收付费用"],
+  ["FX spread", "外汇点差"],
+  ["Conversion / network fees", "兑换／网络费用"],
+  ["Minimum balance", "最低余额"],
+  ["Transaction and period limits", "单笔及周期限额"],
+  ["Settlement time and cut-off", "到账时效与截单时间"],
 ];
 
 // English notes mirror the existing research data. Missing evidence stays pending.
@@ -92,10 +50,10 @@ const englishPartnerData = {
     next: "Confirm customer allocation, payer permissions, eligible SEPA Instant / FPS access and stablecoin settlement responsibilities.",
   },
   BVNK: {
-    account: "VAs can be issued in the business or customer's name. Some SWIFT flows use pooled accounts.",
-    payer: "Counterparty funding is documented. Confirm payer types and industry restrictions by rail.",
-    settlement: "Public documentation describes fiat-to-crypto conversion. Confirm assets and chains per route.",
-    next: "Confirm the embedded model, issuance markets, named versus pooled SWIFT structure, and eligible counterparties.",
+    account: "USD and EUR virtual accounts are in scope for onboarding. Account title, potential rails and enablement remain pending.",
+    payer: "Payer and counterparty scope is pending confirmation.",
+    settlement: "Stablecoin, settlement network and wallet configuration for each route are pending confirmation.",
+    next: "Confirm enablement of USD and EUR virtual accounts and each incoming rail after onboarding.",
   },
   Cybrid: {
     account: "Public terms describe a deposit account structure. VA issuance and account name are pending.",
@@ -137,14 +95,6 @@ const englishPartnerData = {
     rails: "Local collection and payout are listed. Specific currency and rail pairs are pending.",
     next: "Confirm contracting entity, account title, market and currency coverage, third-party limits and stablecoin delivery.",
   },
-};
-
-const routeNotes = {
-  "EEA 条款列有第三方来款场景，具体客户及权限待确认。": "EEA terms cover certain third-party payments. Confirm eligibility and permissions.",
-  "公开多币种服务列有机构同名账户；USD vIBAN 需另行确认。": "Institution-named accounts are listed. Confirm USD vIBAN separately.",
-  "存在独立与汇总 SWIFT 结构，终端客户抬头需按方案确认。": "Named and pooled SWIFT structures exist. Confirm the end-customer beneficiary title.",
-  "公开资料称企业多币种 IBAN 可实时接收 EUR 付款。": "Public materials describe instant EUR receipt into business multi-currency IBANs.",
-  "具名账户；ACH / Fedwire 取决于启用范围。": "Named account. ACH and Fedwire are subject to activation.",
 };
 
 const adjacentNotes = {
