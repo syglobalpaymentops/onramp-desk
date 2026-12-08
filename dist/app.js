@@ -175,7 +175,9 @@ function routeSummary(routes) {
 
 function partnerDetails(partner) {
   const routes = partner.routes || [];
-  const rows = routesByCurrency(routes).map(([currency, methods]) => [html(currency),html(methods)]);
+  const pendingVACurrencies = new Set(routes.filter(({vaPending}) => vaPending).map(({currency}) => currency));
+  const rows = routesByCurrency(routes).map(([currency, methods]) => [html(currency),html(methods) +
+    (pendingVACurrencies.has(currency) ? ` <span class="status pending">${tr("VA pending confirmation","VA 待确认")}</span>` : "")]);
   const status = routes.length ? collectionStatus({collectionConfirmed:routes.every((route) => route.collectionConfirmed),partner}) : "";
   const noVA = partner.va === false || routes.some((route) => route.va === false);
   return heading("partners","",partner.name) +
@@ -218,6 +220,7 @@ function collectionStatus(route) {
 function accountStatus(route) {
   if (route.va === false) return tr("No VA","无 VA");
   if (route.currentAccount) return tr("Current account","活期账户");
+  if (route.vaPending) return tr("VA pending confirmation","VA 待确认");
   if (!route.va) return pending();
   if (route.named && route.partner.onboarding) return tr("Named VA · pending activation","同名 VA · 待开通");
   return route.partner.onboarding ? tr("VA · pending activation","VA · 待开通") : tr("VA","虚拟账户");

@@ -8,7 +8,10 @@ const onrampData = {
   partners: [
     {
       name: "Bridge",
-      account: "按客户创建 VA；各通道的收款抬头待确认",
+      entity: "Sentre Cloud Pty Ltd",
+      coreProduct: ["Virtual Account & Fiat On-Ramp / Off-Ramp", "虚拟账户与法币入金／出金"],
+      onboarding: true,
+      account: "USD / EUR 虚拟账户在开户范围内，GBP VA 待确认。",
       payer: "EEA 条款列有第三方汇入虚拟 IBAN 的场景；其他通道待确认",
       settlement: "公开案例支持 USD 转 USDC；可用币、链与钱包类型按路径核对",
       capabilities: {
@@ -17,12 +20,9 @@ const onrampData = {
       },
       next: "核对签约实体下可开的 VA、收款抬头、各通道第三方付款政策和稳定币交付配置。",
       routes: [
-        ...paths("USD", ["ACH", "Wire"], { va: true }),
+        ...paths("USD", ["ACH", "FedNow", "Wire"], { va: true }),
         ...paths("EUR", ["SEPA"], { va: true, note: "EEA 条款列有第三方来款场景，具体客户及权限待确认。" }),
-        ...paths("GBP", ["Faster Payments"], { va: true }),
-        ...paths("MXN", ["SPEI"], { va: true }),
-        ...paths("BRL", ["Pix"], { va: true }),
-        ...paths("COP", ["Bre-B"], { va: true }),
+        ...paths("GBP", ["Faster Payments"], { vaPending: true }),
       ],
       sources: [
         ["Bridge · 虚拟账户与支付通道", "https://bridge.xyz/learn/stablecoin-orchestration-how-to-exercise-fast-scalable-global-payments"],

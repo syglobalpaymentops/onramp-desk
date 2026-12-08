@@ -38,7 +38,7 @@ const pricingRows = [
 // English notes mirror the existing research data. Missing evidence stays pending.
 const englishPartnerData = {
   Bridge: {
-    account: "Customer-specific VA. Beneficiary name varies by rail and needs confirmation.",
+    account: "USD and EUR virtual accounts are in onboarding scope. GBP VA is pending confirmation.",
     payer: "EEA terms describe payments from third parties into a virtual IBAN. Confirm applicability by corridor and customer.",
     settlement: "A published use case shows USD to USDC. Validate assets, networks and wallet types per route.",
     next: "Confirm the contracting entity, VA account name, third-party rules by rail, and stablecoin delivery configuration.",
