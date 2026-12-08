@@ -37,6 +37,13 @@ function railText(rail) {
   return rail === "本地银行转账" ? tr("Local bank transfer", rail) : rail;
 }
 
+function canonicalRail(currency, rail) {
+  if (/\bACH\b/i.test(rail)) return "ACH";
+  if (currency === "USD" && rail === "Domestic Wire") return "Wire";
+  if (currency === "EUR" && rail === "SEPA Instant") return "SEPA";
+  return rail;
+}
+
 function statusText(value) {
   return {
     supported: tr("Supported", "支持"),
@@ -303,8 +310,7 @@ function render(focus = false) {
     const params = new URLSearchParams(query);
     const account = params.get("account");
     const currency = allCurrencies.includes(params.get("currency")) ? params.get("currency") : "";
-    const requestedRail = params.get("rail") || "";
-    const rail = /\bACH\b/i.test(requestedRail) ? "ACH" : requestedRail;
+    const rail = canonicalRail(currency,params.get("rail") || "");
     state.finder = {currency, rail:railsForCurrency(currency).includes(rail) ? rail : "", account:["va","named"].includes(account) ? "va" : ""};
   }
   document.documentElement.lang = tr("en","zh-CN");

@@ -12,7 +12,7 @@ const navigation = [
 
 const productCatalogue = [
   { id: "usd", currency: "USD", name: ["USD On-Ramp", "美元入金"], summary: ["Evaluate local USD collection via ACH or wire and subsequent stablecoin delivery.", "评估 ACH 或电汇美元收款及后续稳定币交付。"] },
-  { id: "eur", currency: "EUR", name: ["EUR On-Ramp", "欧元入金"], summary: ["Compare SEPA and SEPA Instant with the available virtual IBAN structures.", "对比 SEPA、SEPA Instant 及对应的虚拟 IBAN 结构。"] },
+  { id: "eur", currency: "EUR", name: ["EUR On-Ramp", "欧元入金"], summary: ["Compare SEPA collection and the available virtual IBAN structures.", "查看 SEPA 收款及对应的虚拟 IBAN 结构。"] },
   { id: "gbp", currency: "GBP", name: ["GBP On-Ramp", "英镑入金"], summary: ["Evaluate UK local funding via Faster Payments and account ownership requirements.", "评估 Faster Payments 本地入金及账户持有人要求。"] },
   { id: "aud", currency: "AUD", name: ["AUD On-Ramp", "澳元入金"], summary: ["Research local account issuance, NPP / PayID and eligible settlement paths.", "研究本地账户开立、NPP / PayID 和符合条件的结算路径。"] },
   { id: "other", name: ["Other Currency On-Ramp", "其他币种入金"], summary: ["Review additional public collection routes and confirm relevant markets.", "核对其他已公开的收款路径并确认适用市场。"] },

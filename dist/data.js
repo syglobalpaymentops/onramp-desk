@@ -40,7 +40,7 @@ const onrampData = {
       },
       routes: [
         ...paths("GBP", ["Faster Payments", "CHAPS", "SWIFT", "BACS"], { va: true, named: false }),
-        ...paths("EUR", ["SEPA", "SEPA Instant"], { va: true, named: false }),
+        ...paths("EUR", ["SEPA"], { va: true, named: false }),
       ],
       sources: [
         ["Clear Junction · 虚拟 IBAN", "https://clearjunction.com/products/virtual-iban-accounts/"],
@@ -74,7 +74,7 @@ const onrampData = {
       candidate: true,
       account: "USD / CAD 为候选同名虚拟账户币种。",
       routes: [
-        ...paths("USD", ["ACH", "FedNow", "RTP", "Domestic Wire"], { va: true, named: true }),
+        ...paths("USD", ["ACH", "FedNow", "RTP", "Wire"], { va: true, named: true }),
         ...paths("CAD", ["EFT", "Interac e-Transfer"], { va: true, named: true }),
       ],
       sources: [["Cybrid · 用户协议", "https://cybrid.xyz/hubfs/Legal/Cybrid_User_Agreement.pdf"]],
@@ -84,7 +84,7 @@ const onrampData = {
       infrastructure: true,
       note: "发卡机构",
       account: "企业多币种 IBAN；终端客户 VA 待确认",
-      routes: paths("EUR", ["SEPA Instant"], { note: "公开资料称企业多币种 IBAN 可实时接收 EUR 付款。" }),
+      routes: paths("EUR", ["SEPA"], { note: "公开资料称企业多币种 IBAN 可实时接收 EUR 付款。" }),
       sources: [
         ["Equals · 多币种企业账户", "https://equalsmoney.com/business-accounts/multi-currency-business-account"],
         ["Equals · SEPA 入金说明", "https://equalsmoney.com/blog/equals-money-has-joined-sepa"],
