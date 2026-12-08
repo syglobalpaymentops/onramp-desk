@@ -93,7 +93,6 @@ function overview() {
     [tr("Core partners", "核心合作方"), partners.length],
     [tr("Documented collection routes", "已录入收款路径"), allRoutes.length],
     [tr("Documented funding currencies", "已录入入金币种"), allCurrencies.length],
-    [tr("Confirmed for sales", "已确认可销售"), allRoutes.filter((route) => route.sales).length],
   ];
   return `<section class="hero" aria-labelledby="hero-title">
     <div class="hero-inner"><p class="eyebrow">${tr("Sentre Cloud · Product Intelligence", "Sentre Cloud · 产品情报")}</p>
@@ -124,8 +123,7 @@ function productDetails(product) {
     product.account ? route.va : product.id === "other" && !["USD", "EUR", "GBP", "AUD"].includes(route.currency));
   const params = new URLSearchParams(product.currency ? { currency: product.currency } : product.account ? { account: product.account } : {});
   return heading("products", local(product.summary), local(product.name)) +
-    `<p class="notice">${tr("Product concept. Commercial, technical and compliance conditions are pending.", "产品构想。商务、技术及合规条件待确认。")}</p>
-    <div class="actions panel">${link("#finder" + (params.size ? "?" + params : ""), tr("Open in Collection Finder", "在收款查询中打开"), "primary")}
+    `<div class="actions panel">${link("#finder" + (params.size ? "?" + params : ""), tr("Open in Collection Finder", "在收款查询中打开"), "primary")}
     ${link("#products", tr("All products", "所有产品"))}</div>
     <section class="panel"><h2>${tr("Product details", "产品详情")}</h2>${definitionList([
       [tr("Funding currencies","入金币种"), html(product.currency || [...new Set(routes.map((route) => route.currency))].join(", ") || pending())],
@@ -135,12 +133,11 @@ function productDetails(product) {
       [tr("Customer types and jurisdictions","客户类型及司法辖区"), badge()],
       [tr("Supported stablecoins and networks","稳定币及支持链"), badge()],
       [tr("Fees, limits and settlement time","费率、限额与结算时效"), badge()],
-      [tr("SC sales availability","SC 销售可用性"), badge()],
     ])}</section>`;
 }
 
 function directory() {
-  return heading("partners", tr("Review bank and PSP profiles, source materials and onboarding scope.", "查阅银行和 PSP 档案、资料来源与开户范围。")) +
+  return heading("partners", tr("Review banking and payment partners by account entity and collection capability.", "查看银行及支付合作方的账户主体和收款能力。")) +
     `<div class="controls"><label>${tr("Search partners", "搜索合作方")}
       <input id="partner-search" type="search" placeholder="${tr("Partner name or capability", "合作方名称或能力")}" value="${html(state.directory)}"></label></div>
     <div id="directory-results"></div>`;
@@ -185,9 +182,7 @@ function partnerDetails(partner) {
       <div class="section-head partner-profile-header">
         <dl><dt>${tr("Account entity","开户主体")}</dt><dd>${html(partner.entity || pending())}</dd></dl>
         ${noVA ? `<dl><dt>${tr("Account name","账户名")}</dt><dd>${html(partner.accountHolder || pending())}</dd></dl>` : ""}
-        <div class="chips">${status}
-        ${noVA ? badge("neutral",tr("No VA","无 VA")) : ""}
-        ${partner.otherAccountsOnboarding ? badge("conditional",tr("Other accounts in onboarding","另有账户开户中")) : ""}</div>
+        <div class="chips">${status}${noVA ? badge("neutral",tr("No VA","无 VA")) : ""}</div>
       </div>
       ${rows.length ? table([tr("Collection currency","收款币种"),tr("Payment methods","付款方式")],rows) :
         `<p class="notice">${tr("No collection routes recorded.","暂无已录入的收款路径。")}</p>`}
@@ -211,9 +206,8 @@ function finder() {
 }
 
 function collectionStatus(route) {
-  if (route.partner.accountOpened) return badge("supported",tr("Account open","已开户"));
   if (route.collectionConfirmed) return badge("supported",tr("Collection confirmed","入金已确认"));
-  if (route.partner.onboarding) return badge("conditional",tr("Under Onboarding","开户中"));
+  if (route.partner.candidate) return badge("conditional",tr("Candidate route","候选通道"));
   return badge("pending",tr("Public information","公开资料"));
 }
 
@@ -222,13 +216,12 @@ function accountStatus(route) {
   if (route.currentAccount) return tr("Current account","活期账户");
   if (route.vaPending) return tr("VA pending confirmation","VA 待确认");
   if (!route.va) return pending();
-  if (route.named && route.partner.onboarding) return tr("Named VA · pending activation","同名 VA · 待开通");
-  return route.partner.onboarding ? tr("VA · pending activation","VA · 待开通") : tr("VA","虚拟账户");
+  return route.named ? tr("Named VA","同名 VA") : tr("VA","虚拟账户");
 }
 
 function renderFinder() {
   const {currency,rail,account} = state.finder;
-  const priority = (route) => route.collectionConfirmed ? 2 : Number(Boolean(route.partner.onboarding));
+  const priority = (route) => route.collectionConfirmed ? 2 : Number(Boolean(route.partner.candidate));
   const routes = allRoutes.filter((route) =>
     (!currency || currency === route.currency) &&
     (!rail || rail === route.rail) &&
@@ -248,7 +241,7 @@ function renderFinder() {
 
 function railsPage() {
   const rails = [...new Set(allRoutes.map(({rail}) => rail))].sort((a,b)=>railText(a).localeCompare(railText(b)));
-  return heading("rails",tr("Review confirmed, publicly documented and onboarding collection routes by currency.","按币种查看已确认、公开资料及开户中的收款通道。")) +
+  return heading("rails",tr("Compare collection rails by currency.","按币种查看收款通道。")) +
     table([tr("Rail","通道"),tr("Collection currencies","收款币种"),tr("Payout availability","付款可用性")],
       rails.map((rail) => {
         const currencies = [...new Set(allRoutes.filter((route) => route.rail === rail).map(({currency}) => currency))];
@@ -260,9 +253,9 @@ function railsPage() {
 function assetsPage() {
   const documented = partners.filter((partner) => partnerText(partner,"settlement"));
   return heading("assets",tr("Review public conversion and settlement capabilities. Confirm each asset and network for the specific customer route.","查看公开兑换与结算能力，逐路径确认客户可用的资产与网络。")) +
-    table([tr("Provider","服务商"),tr("Public documentation","公开能力说明"),tr("Route-level asset and network","具体路径的币与链"),tr("Sales availability","销售可用性")],
+    table([tr("Provider","服务商"),tr("Public documentation","公开能力说明"),tr("Route-level asset and network","具体路径的币与链")],
       [...documented.map((partner)=>[partner,partnerText(partner,"settlement")]),...adjacent.map((partner)=>[partner,tr(adjacentNotes[partner.name],partner.note)])]
-        .map(([partner,note])=>[`<a href="${partnerUrl(partner)}">${html(partner.name)}</a>`,html(note),badge(),badge()]),true);
+        .map(([partner,note])=>[`<a href="${partnerUrl(partner)}">${html(partner.name)}</a>`,html(note),badge()]),true);
 }
 
 function pricing() {

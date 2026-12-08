@@ -62,7 +62,7 @@ nav { padding: 19px 13px; }
 .button.primary:hover { background: #dfd4b4; }
 .hero .button:not(.primary) { color: #fff; border-color: #bdb19c; background: #15141283; }
 .hero .button:not(.primary):hover { background: #3a3225; }
-.metrics { padding: 18px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); margin: 0 0 30px; }
+.metrics { padding: 18px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 30px; }
 .metrics div { padding: 0 18px; display: flex; flex-direction: column-reverse; }
 .metrics div:first-child { padding-left: 0; }
 .metrics div + div { border-left: 1px solid var(--line); }

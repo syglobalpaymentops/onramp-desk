@@ -20,7 +20,7 @@ const productCatalogue = [
   { id: "payments", name: ["Global Payment Solutions", "全球支付方案"], summary: ["Evaluate local collection, cross-border payment and international routing requirements.", "评估本地收款、跨境付款及国际转账路径要求。"] },
   { id: "settlement", name: ["Stablecoin Settlement", "稳定币结算"], summary: ["Map conversion, settlement assets and the delivery chain for each fiat route.", "按法币路径梳理兑换、结算资产与交付链。"] },
   { id: "wallets", name: ["Digital Wallet Solutions", "数字钱包方案"], summary: ["Assess external wallet delivery, embedded wallets and custody models.", "评估外部钱包交付、嵌入式钱包及托管模式。"] },
-  { id: "embedded", name: ["Embedded Finance", "嵌入式金融"], summary: ["Evaluate API integration, onboarding responsibilities and operating models.", "评估 API 接入、开户责任及合作模式。"] },
+  { id: "embedded", name: ["Embedded Finance", "嵌入式金融"], summary: ["Evaluate API integration, account issuance and operating models.", "评估 API 接入、账户开立及合作模式。"] },
 ];
 
 const pricingRows = [
@@ -38,60 +38,50 @@ const pricingRows = [
 // English notes mirror the existing research data. Missing evidence stays pending.
 const englishPartnerData = {
   Bridge: {
-    account: "USD and EUR virtual accounts are in onboarding scope. GBP VA is pending confirmation.",
+    account: "USD and EUR are candidate VA currencies. GBP VA is unconfirmed.",
     payer: "EEA terms describe payments from third parties into a virtual IBAN. Confirm applicability by corridor and customer.",
     settlement: "A published use case shows USD to USDC. Validate assets, networks and wallet types per route.",
-    next: "Confirm the contracting entity, VA account name, third-party rules by rail, and stablecoin delivery configuration.",
   },
   "Clear Junction": {
     account: "GBP / EUR vIBANs associated with an institutional master account.",
     payer: "vIBAN allocation to eligible customers. Exact payer restrictions require confirmation.",
     settlement: "Public material describes eligible on-chain settlement options. Confirm assets and chains.",
-    next: "Confirm customer allocation, payer permissions, eligible SEPA Instant / FPS access and stablecoin settlement responsibilities.",
   },
   BVNK: {
-    account: "USD and EUR virtual accounts are in scope for onboarding. Account title, potential rails and enablement remain pending.",
+    account: "USD and EUR are candidate VA currencies.",
     payer: "Payer and counterparty scope is pending confirmation.",
     settlement: "Stablecoin, settlement network and wallet configuration for each route are pending confirmation.",
-    next: "Confirm enablement of USD and EUR virtual accounts and each incoming rail after onboarding.",
   },
   Cybrid: {
-    account: "USD and CAD named virtual accounts are in onboarding scope. Activation remains pending.",
-    next: "Confirm the currency and funding or payout enablement for each potential rail.",
+    account: "USD and CAD are candidate named-VA currencies.",
   },
   "Equals Money": {
     account: "Multi-currency business IBAN. End-customer VA issuance is pending.",
-    next: "Confirm the contracting entity, EUR collection from third parties, end-customer VAs and potential stablecoin integration.",
   },
   GLDB: {
-    account: "Open account with USD and SGD collection via SWIFT.",
+    account: "USD and SGD collection via SWIFT.",
   },
   Lorum: {
     account: "Public offering includes named virtual, client master and escrow accounts.",
-    next: "Confirm beneficiary naming, currency-specific activation, payer arrangements and responsibility for stablecoin settlement.",
   },
   MetaComp: {
     account: "StableX lists multi-currency settlement. VA issuance is pending.",
     rails: "Public material lists SWIFT and stablecoin routing. Confirm collection combinations per currency.",
     settlement: "StableX describes fiat and stablecoin conversion. Assets, chains and custody are pending.",
-    next: "Confirm whether the onboarding is for StableX or CAMP. Request collection details by currency, account title and wallet configuration.",
   },
   "Pave Bank": {
     account: "Confirmed multi-currency current accounts receive funds via SWIFT without virtual accounts.",
     settlement: "Public materials describe digital-asset banking. Asset, network and custody permissions are pending.",
-    next: "Add the currencies for accounts still in onboarding. Confirm third-party funding, customer eligibility and stablecoin delivery conditions.",
   },
   Ripple: {
     account: "Collections lists virtual accounts or dedicated deposit addresses.",
     rails: "Confirm Collections funding rails. Check Payments Direct funding separately.",
     pobo: "Collections offers collection on behalf of customers. Confirm the COBO contract model and POBO scope.",
     settlement: "Confirm assets, networks and settlement directions separately for Collections and Payments Direct.",
-    next: "Confirm which Ripple products are in scope and request currency, rail, beneficiary name and settlement configuration.",
   },
   "Victory Conquest": {
     account: "Public material lists named VAs. Confirm issuance by entity and market.",
     rails: "Local collection and payout are listed. Specific currency and rail pairs are pending.",
-    next: "Confirm contracting entity, account title, market and currency coverage, third-party limits and stablecoin delivery.",
   },
 };
 
