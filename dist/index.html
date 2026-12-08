@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="内部销售 On-ramp 入金路径查询与合作方能力矩阵">
+  <title>On-ramp 合作方能力</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="#query"><span class="brand-mark" aria-hidden="true">O</span> On-ramp</a>
+      <nav aria-label="主导航">
+        <a href="#query">路径查询</a><a href="#matrix">合作方矩阵</a><a href="#review">交付评审</a>
+      </nav>
+      <span class="internal">内部销售资料</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">法币入金 · 稳定币交付</p>
+        <h1 id="page-title">On-ramp 合作方能力</h1>
+        <p class="intro-copy">从客户的入金方式出发，核对对应的虚拟账户、支付通道与销售口径。</p>
+      </div>
+      <dl class="summary" aria-label="本期统计">
+        <div><dt>开户中合作方</dt><dd id="partner-count">—</dd></div>
+        <div><dt>公开候选路径</dt><dd id="route-count">—</dd></div>
+        <div><dt>已确认可承诺</dt><dd id="sales-count">—</dd></div>
+      </dl>
+    </section>
+    <section id="query" class="section" aria-labelledby="query-title">
+      <div class="section-head"><div><h2 id="query-title">入金路径查询</h2><p>币种与付款方式按同一条路径匹配。条件待确认的路径会单独列出。</p></div>
+        <button id="reset" type="button" class="quiet">重置筛选</button></div>
+      <form id="filters" class="filters">
+        <label>入金币种<select name="currency"><option value="">所有币种</option></select></label>
+        <label>付款方式<select name="rail"><option value="">所有通道</option></select></label>
+        <label>虚拟账户（VA）<select name="account"><option value="">不限</option><option value="va">需要 VA / vIBAN</option><option value="named">需要终端客户同名 VA</option></select></label>
+        <label>付款人<select name="payer"><option value="">不限</option><option value="first">第一方付款</option><option value="third">第三方付款</option></select></label>
+        <label>销售状态<select name="sales"><option value="">所有候选</option><option value="confirmed">已确认可承诺</option></select></label>
+      </form>
+      <div class="presets" aria-label="常见查询">
+        <span>常见查询</span><button type="button" data-preset="usd">USD · ACH</button><button type="button" data-preset="eur">EUR · SEPA</button><button type="button" data-preset="gbp">GBP · Faster Payments</button>
+      </div>
+      <p id="result-count" class="result-count" role="status"></p>
+      <div id="results"></div>
+    </section>
+    <section id="matrix" class="section" aria-labelledby="matrix-title">
+      <div class="section-head"><div><h2 id="matrix-title">合作方能力矩阵</h2><p>点击合作方查看公开依据、产品边界和下一轮确认项。</p></div><span class="as-of">资料核对 · 2026-12-08</span></div>
+      <div class="table-scroll" tabindex="0" aria-label="合作方能力对比">
+        <table><thead><tr><th scope="col">合作方</th><th scope="col">VA / 账户结构</th><th scope="col">入金币种与通道</th><th scope="col">第一方 / 第三方</th><th scope="col">POBO / COBO</th><th scope="col">稳定币 / 链</th><th scope="col">我方状态</th></tr></thead><tbody id="partners"></tbody></table>
+      </div>
+    </section>
+    <section id="review" class="section" aria-labelledby="review-title">
+      <div class="section-head"><div><h2 id="review-title">交付评审</h2><p>同一条路径贯穿销售口径、技术交付和合规确认。</p></div></div>
+      <div class="review-grid">
+        <article><h3>Kevin · 产品</h3><p>确认目标市场、客户类型、币种与通道组合、账户抬头，以及价格、限额和时效。明确我们交付的环节及销售话术。</p></article>
+        <article><h3>IT、网防及 QQ · 钱包</h3><p>确认 API 与生产权限、支付通知、对账、退汇流程，以及稳定币、链、钱包地址和交易异常处理的责任人。</p></article>
+        <article><h3>David · 法务、监管及合规</h3><p>确认签约主体与经营地区、客户准入、KYC/KYB、第三方来款、POBO/COBO 及资金流责任，并记录适用条件。</p></article>
+      </div>
+      <div class="product"><h3>待验证的产品线</h3><p>可优先核对 USD 本地入金、EUR 经营款入金和 GBP 本地入金。每条路径依次确认收款账户与付款权限、入账对账、稳定币转换与钱包交付，再确定对外口径。</p></div>
+      <div class="adjacent"><h3>其他产品组件</h3><div id="adjacent" class="review-grid"></div></div>
+    </section>
+  </main>
+  <footer class="wrap footer"><span>On-ramp 合作方能力</span><span>销售承诺以我方确认的具体路径为准</span></footer>
+  <dialog id="detail" aria-labelledby="detail-title"><div class="dialog-content"><form method="dialog"><button class="quiet close">关闭</button></form><div id="detail-body"></div></div></dialog>
+</body>
+</html>
