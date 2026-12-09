@@ -4,7 +4,7 @@ const { partners, adjacent } = onrampData;
 const corePartners = partners.filter((partner) => !partner.infrastructure);
 const infrastructureProviders = [...partners.filter((partner) => partner.infrastructure), ...adjacent];
 const byId = (id) => document.getElementById(id);
-const allRoutes = partners.flatMap((partner) => partner.routes.map((route) => ({ va:partner.va, ...route, partner })));
+const allRoutes = corePartners.flatMap((partner) => partner.routes.map((route) => ({ va:partner.va, ...route, partner })));
 const slug = (name) => name.toLowerCase().replaceAll(" ", "-");
 const partnerUrl = (partner) => "#partners/" + slug(partner.name);
 const preferredCurrencies = ["USD", "EUR", "AUD", "GBP", "AED", "CAD"];
@@ -16,6 +16,7 @@ const allCurrencies = [
 const state = {
   lang: "en",
   directory: "",
+  audience: "individual",
   finder: {},
 };
 try { if (localStorage.getItem("sc-language") === "zh") state.lang = "zh"; } catch { /* File previews may disable storage. */ }
@@ -68,7 +69,7 @@ function link(target, text, mode = "") {
 function heading(id, description, title) {
   const item = navigation.find(([key]) => key === id);
   return `<div class="page-heading">
-    ${title ? `<p class="eyebrow">${html(label(item))}</p>` : ""}
+    ${title ? `<a class="eyebrow back" href="#partners">← ${html(label(item))}</a>` : ""}
     <h1>${html(title || label(item))}</h1>
     ${description ? `<p>${html(description)}</p>` : ""}
   </div>`;
@@ -96,55 +97,103 @@ function optional(values, prompt = tr("Any", "不限")) {
   return [["", prompt], ...values];
 }
 
-function card({ href, icon, title, description, action }) {
-  return `<a class="card card-link" href="${html(href)}"><span class="glyph" aria-hidden="true">${icon}</span>
-    <h3>${html(title)}</h3>${description ? `<p>${html(description)}</p>` : ""}${action ? `<span class="action-text">${html(action)}</span>` : ""}</a>`;
+function icon(key) {
+  const paths = {
+    overview:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+    finder:"M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6",
+    partners:"M2 9l10-6 10 6H2z M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20",
+    compliance:"M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8.5 11.5l2.5 2.5 5-5",
+    rails:"M3 7h17l-4-4m5 14H4l4 4",
+    assets:"M12 2l10 6-10 6L2 8z M2 12l10 6 10-6M2 16l10 6 10-6",
+    pricing:"M5 3h14v19l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6M9 16h3",
+    arrow:"M4 12h16m-6-6 6 6-6 6",
+  };
+  return `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
 }
 
 function overview() {
   const metrics = [
-    [tr("Core partners", "核心合作方"), corePartners.length],
-    [tr("Documented collection routes", "已录入收款路径"), allRoutes.length],
-    [tr("Documented funding currencies", "已录入入金币种"), allCurrencies.length],
+    [tr("Collection partners", "收款合作方"), corePartners.length],
+    [tr("Funding currencies", "入金币种"), allCurrencies.length],
+    [tr("Payment methods", "付款方式"), new Set(allRoutes.map(r => r.rail)).size],
   ];
   return `<section class="hero" aria-labelledby="hero-title">
-    <div class="hero-inner"><p class="eyebrow">${tr("Sentre Cloud · Product Intelligence", "Sentre Cloud · 产品情报")}</p>
-      <h1 id="hero-title">${tr("Global financial", "全球金融")}<br><em>${tr("infrastructure.", "基础设施。")}</em></h1>
-      <p>${tr("Explore banking partners, payment rails and fiat-to-stablecoin solutions in one workspace.", "在一个平台查阅银行合作方、支付通道与法币入金到稳定币的解决方案。")}</p>
-      <div class="actions">${link("#finder", tr("Open Collection Finder", "打开收款查询"), "primary")}</div>
+    <div class="hero-inner"><p class="eyebrow">Sentre Cloud &nbsp; / &nbsp; Product Intelligence</p>
+      <h1 id="hero-title">${tr("Global financial", "全球金融")}<br><em>${tr("infrastructure", "基础设施")}</em></h1>
+      <div class="actions">${link("#finder", tr("Find a collection route", "查询收款路径"), "primary")}</div>
     </div></section>
     <dl class="metrics">${metrics.map(([title, value]) => `<div><dt>${html(title)}</dt><dd>${value}</dd></div>`).join("")}</dl>
-    <section><div class="section-head"><div><h2>${tr("Explore the platform", "查看平台内容")}</h2>
-      <p>${tr("Start with a client requirement or review the evidence behind a partner capability.", "从客户需求查找方案，或核对合作方能力及其依据。")}</p></div></div>
-      <div class="cards overview-links">${[
-        {href:"#partners",icon:"▦",title:tr("Partner Directory","合作方目录"),description:tr("Review each institution’s capabilities, source material and open questions.","查阅各机构的能力、依据和待确认事项。"),action:tr("Browse partners","浏览合作方")},
-        {href:"#rails",icon:"⇄",title:tr("Payment Rails","支付通道"),description:tr("Compare documented currency and collection rail combinations.","对比已有资料支持的币种与收款通道组合。"),action:tr("Browse rails","浏览通道")},
-      ].map(card).join("")}</div></section>`;
+    <div class="overview-links">${[
+      ["partners",tr("Partner directory","合作方目录"),tr("Account entities, currencies and payment methods","查看开户主体、币种及付款方式")],
+      ["compliance",tr("Compliance","合规要求"),tr("Document checklists for individuals and businesses","按合作方查阅个人与企业客户材料")],
+      ["rails",tr("Payment rails","支付通道"),tr("Currencies available on each payment rail","查看各付款方式对应的收款币种")],
+    ].map(([key,title,copy])=>`<a class="feature" href="#${key}"><span>${icon(key)}${icon("arrow")}</span><h2>${title}</h2><p>${copy}</p></a>`).join("")}</div>`;
+}
+
+const providers = [...corePartners, ...infrastructureProviders];
+const categories = {
+  individual: [
+    ["identity","Identity","身份信息"],["residence","Residential address","居住地址"],
+    ["funds","Source of funds","资金来源"],["purpose","Transaction purpose","交易用途"],
+  ],
+  corporate: [
+    ["company","Registration and business address","公司注册与经营地址"],["ownership","Ownership and beneficial owners","股权结构与实际受益人"],
+    ["authority","Directors and authorised persons","董事与授权代表"],["business","Business activities","经营活动"],
+    ["funds","Source of funds","资金来源"],["purpose","Transaction purpose","交易用途"],
+  ],
+};
+// requiredCustomerDocuments[audience][category] holds bilingual [English, Chinese] pairs.
+function documentRows(id) {
+  const partner = providers.find(p => slug(p.name) === id);
+  const docs = partner.requiredCustomerDocuments?.[state.audience] || {};
+  const rows = categories[state.audience].map(([key,en,zh]) => {
+    const items = docs[key] || [];
+    return [tr(en,zh),items.length ? `<ul>${items.map(item => `<li>${html(local(item))}</li>`).join("")}</ul>` : '<span class="muted">—</span>'];
+  });
+  return table([tr("Document category","材料类别"),tr("Required customer documents","客户必交材料")],rows) +
+    `<p class="legend">${tr("A dash means the checklist has yet to be entered. It does not indicate an exemption.","“—” 表示材料清单尚未录入，不能据此判断可免交。")}</p>`;
+}
+
+function compliancePanel(partner, full = false) {
+  const id = slug(partner.name);
+  return `<section class="panel documents" data-partner="${id}">
+    <div class="doc-head"><h2>${full ? html(partner.name) : tr("Compliance requirements","合规要求")}</h2>
+    <a href="${full ? partnerUrl(partner) : "#compliance/"+id}">${full ? tr("View partner","查看合作方") : tr("Open compliance","进入合规栏目")} ↗</a></div>
+    <div class="segments" role="group" aria-label="${tr("Customer type","客户类型")}">
+    ${[["individual",tr("Individual · KYC","个人客户 · KYC")],["corporate",tr("Business · KYB","企业客户 · KYB")]].map(([value,title]) =>
+      `<button type="button" data-audience="${value}" aria-pressed="${state.audience === value}">${title}</button>`).join("")}</div>
+    <div class="document-list" aria-live="polite">${documentRows(id)}</div>
+  </section>`;
+}
+
+function compliancePage() {
+  const active = providers.find(p => slug(p.name) === current()[1]) || providers[0];
+  return heading("compliance") + `<div class="compliance-layout">
+    <div class="partner-index"><label for="compliance-partner">${tr("Partner","合作方")}</label>
+      <select id="compliance-partner">${providers.map(p=>`<option value="${slug(p.name)}"${p===active?" selected":""}>${html(p.name)}</option>`).join("")}</select>
+      ${[corePartners,infrastructureProviders].map((group,i)=>`<div><h3>${i ? tr("Infrastructure","基础设施") : tr("Collection partners","收款合作方")}</h3>${group.map(p=>`<a href="#compliance/${slug(p.name)}"${p===active?' aria-current="page"':""}>${html(p.name)}</a>`).join("")}</div>`).join("")}
+    </div>${compliancePanel(active,true)}</div>`;
 }
 
 function directory() {
-  return heading("partners") +
-    `<div class="controls"><label>${tr("Search partners", "搜索合作方")}
-      <input id="partner-search" type="search" placeholder="${tr("Partner name or capability", "合作方名称或能力")}" value="${html(state.directory)}"></label></div>
-    <div id="directory-results"></div>`;
+  return `<div class="directory-head">${heading("partners")}
+    <label class="search">${icon("finder")}<input id="partner-search" type="search" aria-label="${tr("Search partners","搜索合作方")}" placeholder="${tr("Search partners or currencies", "搜索合作方或币种")}" value="${html(state.directory)}"></label></div>
+    <div id="directory-results" aria-live="polite"></div>`;
 }
 
 function renderDirectory() {
   const term = state.directory.trim().toLowerCase();
-  const core = corePartners.filter((partner) => [partner.name, ...(partner.aliases || []), partner.account, partnerText(partner,"account"), routeSummary(partner.routes)].join(" ").toLowerCase().includes(term));
-  const additional = infrastructureProviders.filter((partner) =>
-    [partner.name, partner.note, adjacentNotes[partner.name], routeSummary(partner.routes || []),
-      ...(infrastructureCapabilities[partner.name] || []).flat(2)].join(" ").toLowerCase().includes(term));
-  byId("directory-results").innerHTML = `<div class="table-meta" role="status">${core.length} ${tr("core partners", "家核心合作方")}</div>
-    <div class="cards">${core.map((partner) => card({
-      href: partnerUrl(partner), icon: "▦", title: partner.name,
-      action: tr("View profile", "查看档案"),
-    })).join("")}</div>
-    ${additional.length ? `<div class="section-head"><h2>${tr("Infrastructure providers", "基础设施服务商")}</h2></div>
-      <div class="cards">${additional.map((partner) => card({
-        href: partnerUrl(partner), icon:"◇", title:partner.name, action:tr("View profile", "查看档案"),
-      })).join("")}</div>` : ""}
-    ${!core.length && !additional.length ? `<p class="notice">${tr("No partners match this search.", "没有匹配此搜索的合作方。")}</p>` : ""}`;
+  const groups = [corePartners,infrastructureProviders].map(group=>group.filter(p =>
+    [p.name,p.entity,...(p.aliases || []),p.account,partnerText(p,"account"),p.note,adjacentNotes[p.name],
+      routeSummary(p.routes || []),...(infrastructureCapabilities[p.name] || []).flat(2)].join(" ").toLowerCase().includes(term)));
+  byId("directory-results").innerHTML = groups.map((group,i)=>group.length ? `<section class="directory-group">
+    <h2>${i ? tr("Infrastructure","基础设施") : tr("Collection partners","收款合作方")} <small>${group.length}</small></h2>
+    <div class="partner-list">${group.map(p=>{
+      const currencies = routesByCurrency(p.routes || []).map(([code])=>code);
+      const detail = i ? local(infrastructureCapabilities[p.name][0][0]) :
+        currencies.slice(0,4).join("  ·  ") + (currencies.length>4 ? "  +" + (currencies.length-4) : "");
+      return `<a href="${partnerUrl(p)}"><div><h3>${html(p.name)}</h3><span>${html(detail)}</span></div>${accountStageBadge(p)}${icon("arrow")}</a>`;
+    }).join("")}</div></section>` : "").join("") || `<p class="notice">${tr("No matching partners.","没有匹配的合作方。")}</p>`;
 }
 
 function routesByCurrency(routes) {
@@ -179,28 +228,22 @@ function partnerDetails(partner) {
     [html(currency),html(paymentMethods(group)),currencyVAStatus(group)]);
   const status = accountStageBadge(partner);
   const noVA = partner.va === false || routes.some((route) => route.va === false);
-  const documents = partner.requiredCustomerDocuments || [];
+
   const capabilities = infrastructureCapabilities[partner.name];
   return heading("partners","",partner.name) +
-    `${capabilities ? `<section class="panel" aria-labelledby="capabilities-title">
-      <h2 id="capabilities-title">${tr("Product capabilities","产品能力")}</h2>
-      ${definitionList(capabilities.map(([name,description]) => [local(name),html(local(description))]))}
-    </section>` : ""}
-    ${routes.length || !capabilities ? `<section class="panel partner-profile">
+    (partner.entity ? `<section class="panel partner-profile">
       <div class="section-head partner-profile-header">
-        <dl><dt>${tr("Account entity","开户主体")}</dt><dd>${html(partner.entity || pending())}</dd></dl>
+        <dl><dt>${tr("Account entity","开户主体")}</dt><dd>${html(partner.entity)}</dd></dl>
         ${partner.customerTypes ? `<dl><dt>${tr("Customer types","客户类型")}</dt><dd>${html(local(partner.customerTypes))}</dd></dl>` : ""}
         ${noVA ? `<dl><dt>${tr("Account name","账户名")}</dt><dd>${html(partner.accountHolder || pending())}</dd></dl>` : ""}
-        <div class="chips">${status}${noVA ? badge("neutral",tr("No VA","无 VA")) : ""}</div>
+        <div class="chips">${status}</div>
       </div>
-      ${rows.length ? table([tr("Collection currency","收款币种"),tr("Payment methods","付款方式"),"VA"],rows) :
-        `<p class="notice">${tr("No collection routes recorded.","暂无已录入的收款路径。")}</p>`}
-    </section>` : ""}
-    <section class="panel" aria-labelledby="compliance-title">
-      <h2 id="compliance-title">${tr("Compliance requirements","合规要求")}</h2>
-      <h3>${tr("Required customer documents","客户必交材料")}</h3>
-      ${documents.length ? `<ul>${documents.map((document) => `<li>${html(local(document))}</li>`).join("")}</ul>` : ""}
-    </section>`;
+      ${rows.length ? table([tr("Collection currency","收款币种"),tr("Payment methods","付款方式"),"VA"],rows) : ""}
+    </section>` : "") +
+    (capabilities ? `<section class="panel capabilities">
+      <h2>${tr("Product capabilities","产品能力")}</h2>
+      ${definitionList(capabilities.map(([name,description]) => [local(name),html(local(description))]))}
+    </section>` : "") + compliancePanel(partner);
 }
 
 function railsForCurrency(currency) {
@@ -243,14 +286,20 @@ function renderFinder() {
     (!rail || rail === route.rail) &&
     (account !== "va" || route.va)
   ).sort((left,right) => priority(right) - priority(left));
-  const rows = routes.map((route) => [
+  const groups = new Map();
+  for (const route of routes) {
+    const key = [route.partner.name,route.currency,accountStatus(route)].join("|");
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(route);
+  }
+  const rows = [...groups.values()].map(([route,...rest]) => [
     '<a href="' + partnerUrl(route.partner) + '">' + html(route.partner.name) + '</a>',
-    html(route.currency),html(railText(route.rail)),
+    html(route.currency),html(paymentMethods([route,...rest])),
     html(accountStatus(route)) + (route.va === false ? `<div class="muted">${tr("Account name","账户名")} · ${html(route.partner.accountHolder || pending())}</div>` : ""),
     accountStageBadge(route.partner) || "—",
   ]);
   byId("finder-results").innerHTML = '<p class="table-meta" role="status">' + routes.length +
-    tr(" collection routes"," 条收款路径") + '</p>' + (rows.length ?
+    tr(" collection routes"," 条收款路径") + " · " + new Set(routes.map(r => r.partner)).size + tr(" partners"," 家合作方") + '</p>' + (rows.length ?
       table([tr("Provider","合作方"),tr("Currency","币种"),tr("Payment method","付款方式"),"VA",tr("Account status","开户状态")],rows,true) :
       '<p class="notice">' + tr("No collection routes match these filters.","没有符合这些条件的收款路径。") + '</p>');
 }
@@ -284,7 +333,7 @@ function pricing() {
         .map((item)=>[html(local(item)),badge()]),true);
 }
 
-const views = { overview, finder, partners:directory, rails:railsPage, assets:assetsPage, pricing };
+const views = { overview, finder, partners:directory, compliance:compliancePage, rails:railsPage, assets:assetsPage, pricing };
 
 function render(focus = false) {
   const [segment, sub] = current();
@@ -312,8 +361,8 @@ function render(focus = false) {
   document.querySelectorAll('[data-label="internal"]').forEach((node) => node.textContent = internal());
   byId("navigation").setAttribute("aria-label",tr("Main navigation","主导航"));
   byId("menu").setAttribute("aria-label",tr("Toggle navigation","展开或关闭导航"));
-  byId("navigation").innerHTML = [navigation.slice(0,3),navigation.slice(3)].map((group) =>
-    `<div class="nav-group">${group.map((entry) => `<a class="nav-link" href="#${entry[0]}"${id === entry[0] ? ' aria-current="page"' : ""}><span class="glyph" aria-hidden="true">${entry[1]}</span>${html(label(entry))}</a>`).join("")}</div>`
+  byId("navigation").innerHTML = [navigation.slice(0,4),navigation.slice(4)].map((group) =>
+    `<div class="nav-group">${group.map((entry) => `<a class="nav-link" href="#${entry[0]}"${id === entry[0] ? ' aria-current="page"' : ""}><span class="glyph" aria-hidden="true">${icon(entry[0])}</span>${html(label(entry))}</a>`).join("")}</div>`
   ).join("");
   for (const button of byId("language").children) button.setAttribute("aria-pressed", String(button.dataset.language === state.lang));
   byId("main").innerHTML = view();
@@ -342,7 +391,12 @@ document.addEventListener("click",(event) => {
     return;
   }
   const { language, finderReset } = button.dataset;
-  if (language) {
+  if (button.dataset.audience) {
+    state.audience = button.dataset.audience;
+    const panel = button.closest(".documents");
+    panel.querySelectorAll("button").forEach((tab) => tab.setAttribute("aria-pressed", String(tab === button)));
+    panel.querySelector(".document-list").innerHTML = documentRows(panel.dataset.partner);
+  } else if (language) {
     state.lang = language;
     try { localStorage.setItem("sc-language",language); } catch { /* Optional preference persistence. */ }
     render();
@@ -363,6 +417,7 @@ document.addEventListener("input",(event) => {
 });
 
 document.addEventListener("change",(event) => {
+  if (event.target.id === "compliance-partner") location.hash = "compliance/" + event.target.value;
   if (event.target.closest("#finder-form")) {
     const name = event.target.name;
     state.finder[name] = event.target.value;

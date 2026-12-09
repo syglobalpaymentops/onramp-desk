@@ -4,6 +4,7 @@ const navigation = [
   ["overview", "◈", "Overview", "总览"],
   ["finder", "⌕", "Collection Finder", "收款查询"],
   ["partners", "▦", "Partner Directory", "合作方目录"],
+  ["compliance", "", "Compliance", "合规要求"],
   ["rails", "⇄", "Payment Rails", "支付通道"],
   ["assets", "◇", "Digital Assets", "数字资产"],
   ["pricing", "≡", "Pricing & Limits", "费用与限额"],
@@ -41,9 +42,6 @@ const englishPartnerData = {
   Cybrid: {
     account: "USD and CAD named virtual accounts.",
   },
-  "Equals Money": {
-    account: "Multi-currency business IBAN. End-customer VA issuance is pending.",
-  },
   GLDB: {
     account: "USD and SGD collection via SWIFT.",
   },
@@ -60,7 +58,7 @@ const englishPartnerData = {
 };
 
 const adjacentNotes = {
-  "Equals Money": "Card issuing and business payments",
+  "Equals Money": "Card issuing",
   Privy: "Embedded wallet infrastructure",
 };
 
@@ -72,7 +70,5 @@ const infrastructureCapabilities = {
   ],
   "Equals Money": [
     [["Embedded card issuing", "嵌入式发卡"], ["Issue branded physical or virtual payment cards through an API and set spending limits.", "通过 API 发行自有品牌的实体卡或虚拟卡，并设置消费限额。"]],
-    [["Multi-currency business accounts", "多币种企业账户"], ["Use multi-currency IBANs to hold balances and send or receive business payments.", "通过多币种 IBAN 管理余额及企业收付款。"]],
-    [["Cross-border payments and FX", "跨境付款与换汇"], ["Send international payments through SWIFT or SEPA and convert currencies.", "通过 SWIFT 或 SEPA 发起跨境付款，并进行外汇兑换。"]],
   ],
 };
