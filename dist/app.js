@@ -79,7 +79,7 @@ function table(headers, rows, matrix = false) {
   return `<div class="table-scroll" tabindex="0" role="region" aria-label="${html(tr("Data table", "数据表"))}">
     <table class="${matrix ? "matrix-table" : ""}">
     <thead><tr>${headers.map((column) => `<th scope="col">${html(column)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(([first, ...cells]) => `<tr><th scope="row">${first}</th>${cells.map((cell) => `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
+    <tbody>${rows.map(([first, ...cells]) => `<tr><th scope="row">${first}</th>${cells.map((cell,i) => matrix ? `<td data-label="${html(headers[i+1])}"><div>${cell}</div></td>` : `<td>${cell}</td>`).join("")}</tr>`).join("")}</tbody>
     </table></div>`;
 }
 
@@ -380,6 +380,7 @@ function closeMenu() {
 }
 
 document.addEventListener("click",(event) => {
+  if (byId("sidebar").classList.contains("open") && !event.target.closest("#sidebar, #menu")) closeMenu();
   if (event.target.closest(".skip")) {
     event.preventDefault();
     byId("main").focus();
