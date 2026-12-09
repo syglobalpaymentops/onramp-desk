@@ -18,6 +18,7 @@ const state = {
   directory: "",
   audience: "individual",
   finder: {},
+  home: {},
 };
 try { if (localStorage.getItem("sc-language") === "zh") state.lang = "zh"; } catch { /* File previews may disable storage. */ }
 
@@ -115,17 +116,21 @@ function overview() {
     [tr("Funding currencies", "入金币种"), allCurrencies.length],
     [tr("Payment methods", "付款方式"), new Set(allRoutes.map(r => r.rail)).size],
   ];
-  return `<section class="hero" aria-labelledby="hero-title">
-    <div class="hero-inner"><p class="eyebrow">Sentre Cloud &nbsp; / &nbsp; Product Intelligence</p>
-      <h1 id="hero-title">${tr("Global financial", "全球金融")}<br><em>${tr("infrastructure", "基础设施")}</em></h1>
-      <div class="actions">${link("#finder", tr("Find a collection route", "查询收款路径"), "primary")}</div>
+  return `<div class="home">
+    <section class="hero" aria-labelledby="hero-title"><div class="hero-inner">
+      <p class="eyebrow">Sentre Cloud &nbsp; / &nbsp; Product Intelligence</p>
+      <h1 id="hero-title">${tr("Global <em>collections</em>", "全球<em>收款</em>")}</h1>
+      <dl class="coverage">${metrics.map(([title,value])=>`<div><dt>${title}</dt><dd>${value}</dd></div>`).join("")}</dl>
     </div></section>
-    <dl class="metrics">${metrics.map(([title, value]) => `<div><dt>${html(title)}</dt><dd>${value}</dd></div>`).join("")}</dl>
+    <form id="home-search" class="panel">
+      <div class="filter-grid">${filterFields(state.home)}</div>
+      <button class="button" type="submit">${icon("finder")}${tr("Find routes","查询收款路径")}</button>
+    </form>
     <div class="overview-links">${[
       ["partners",tr("Partner directory","合作方目录"),tr("Account entities, currencies and payment methods","查看开户主体、币种及付款方式")],
       ["compliance",tr("Compliance","合规要求"),tr("Document checklists for individuals and businesses","按合作方查阅个人与企业客户材料")],
       ["rails",tr("Payment rails","支付通道"),tr("Currencies available on each payment rail","查看各付款方式对应的收款币种")],
-    ].map(([key,title,copy])=>`<a class="feature" href="#${key}"><span>${icon(key)}${icon("arrow")}</span><h2>${title}</h2><p>${copy}</p></a>`).join("")}</div>`;
+    ].map(([key,title,copy])=>`<a class="feature" href="#${key}"><span>${icon(key)}${icon("arrow")}</span><h2>${title}</h2><p>${copy}</p></a>`).join("")}</div></div>`;
 }
 
 const providers = [...corePartners, ...infrastructureProviders];
@@ -248,16 +253,19 @@ function railsForCurrency(currency) {
   return [...new Set(allRoutes.filter((route) => route.currency === currency).map(({rail}) => rail))].sort();
 }
 
-function finder() {
-  const filters = state.finder;
+function filterFields(filters) {
   const railOptions = filters.currency
     ? optional(railsForCurrency(filters.currency).map((value) => [value,railText(value)]))
     : [["",tr("Select a currency first","请先选择入金币种")]];
+  return select("currency",tr("Funding currency","入金币种"),optional(allCurrencies.map((value) => [value,value])),filters.currency) +
+    select("rail",tr("Payment method","付款方式"),railOptions,filters.rail,!filters.currency) +
+    select("account",tr("Virtual account","虚拟账户"),optional([["va",tr("VA required","需要 VA")]]),filters.account);
+}
+
+function finder() {
   return heading("finder",tr("Compare collection routes by currency, payment method and virtual account.", "按币种、付款方式和虚拟账户对比收款路径。")) +
     '<section class="panel"><form id="finder-form"><div class="filter-grid">' +
-    select("currency",tr("Funding currency","入金币种"),optional(allCurrencies.map((value) => [value,value])),filters.currency) +
-    select("rail",tr("Payment method","付款方式"),railOptions,filters.rail,!filters.currency) +
-    select("account",tr("Virtual account","虚拟账户"),optional([["va",tr("VA required","需要 VA")]]),filters.account) +
+    filterFields(state.finder) +
     '</div><button class="button" type="button" data-finder-reset>' + tr("Reset filters","重置筛选") +
     '</button></form></section><div id="finder-results"></div>';
 }
@@ -341,9 +349,7 @@ function render(focus = false) {
   document.querySelectorAll('[data-label="internal"]').forEach((node) => node.textContent = internal());
   byId("navigation").setAttribute("aria-label",tr("Main navigation","主导航"));
   byId("menu").setAttribute("aria-label",tr("Toggle navigation","展开或关闭导航"));
-  byId("navigation").innerHTML = [navigation.slice(0,4),navigation.slice(4)].map((group) =>
-    `<div class="nav-group">${group.map((entry) => `<a class="nav-link" href="#${entry[0]}"${id === entry[0] ? ' aria-current="page"' : ""}><span class="glyph" aria-hidden="true">${icon(entry[0])}</span>${html(label(entry))}</a>`).join("")}</div>`
-  ).join("");
+  byId("navigation").innerHTML = navigation.map((entry) => `<a class="nav-link" href="#${entry[0]}"${id === entry[0] ? ' aria-current="page"' : ""}><span class="glyph" aria-hidden="true">${icon(entry[0])}</span>${html(label(entry))}</a>`).join("");
   for (const button of byId("language").children) button.setAttribute("aria-pressed", String(button.dataset.language === state.lang));
   byId("main").innerHTML = view();
   if (id === "partners" && !partner) renderDirectory();
@@ -399,7 +405,16 @@ document.addEventListener("input",(event) => {
 
 document.addEventListener("change",(event) => {
   if (event.target.id === "compliance-partner") location.hash = "compliance/" + event.target.value;
-  if (event.target.closest("#finder-form")) {
+  if (event.target.closest("#home-search")) {
+    const { name, value } = event.target;
+    state.home[name] = value;
+    if (name === "currency") {
+      state.home.rail = "";
+      const form = byId("home-search");
+      form.querySelector(".filter-grid").innerHTML = filterFields(state.home);
+      form.elements.currency.focus({preventScroll:true});
+    }
+  } else if (event.target.closest("#finder-form")) {
     const name = event.target.name;
     state.finder[name] = event.target.value;
     if (name === "currency") {
@@ -414,6 +429,13 @@ document.addEventListener("change",(event) => {
 
 document.addEventListener("submit",(event) => {
   if (event.target.id === "finder-form") event.preventDefault();
+  if (event.target.id === "home-search") {
+    event.preventDefault();
+    const params = new URLSearchParams(new FormData(event.target));
+    for (const key of ["currency","rail","account"]) if (!params.get(key)) params.delete(key);
+    state.finderHash = null;
+    location.hash = params.size ? "finder?" + params.toString() : "finder";
+  }
 });
 document.addEventListener("keydown",(event) => {
   if (event.key === "Escape" && byId("sidebar").classList.contains("open")) {
