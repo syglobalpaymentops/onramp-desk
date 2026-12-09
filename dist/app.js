@@ -199,7 +199,7 @@ function partnerDetails(partner) {
   const routes = allRoutes.filter((route) => route.partner === partner);
   const rows = routesByCurrency(routes).map(([currency, group]) =>
     [html(currency),html(paymentMethods(group)),currencyVAStatus(group)]);
-  const status = routes.length ? collectionStatus({collectionConfirmed:routes.every((route) => route.collectionConfirmed),partner}) : "";
+  const status = accountStageBadge(partner);
   const noVA = partner.va === false || routes.some((route) => route.va === false);
   return heading("partners",tr(adjacentNotes[partner.name] || "",partner.note || ""),partner.name) +
     `<section class="panel partner-profile">
@@ -232,10 +232,10 @@ function finder() {
     '</button></form></section><div id="finder-results"></div>';
 }
 
-function collectionStatus(route) {
-  if (route.collectionConfirmed) return badge("supported",tr("Collection confirmed","入金已确认"));
-  if (route.partner.candidate) return badge("conditional",tr("Candidate route","候选通道"));
-  return badge("pending",tr("Public information","公开资料"));
+function accountStageBadge(partner) {
+  if (partner.accountStage === "open") return badge("supported",tr("Account open","已开户"));
+  if (partner.accountStage === "onboarding") return badge("conditional",tr("Under onboarding","开户中"));
+  return "";
 }
 
 function accountStatus(route) {
@@ -248,7 +248,7 @@ function accountStatus(route) {
 
 function renderFinder() {
   const {currency,rail,account} = state.finder;
-  const priority = (route) => route.collectionConfirmed ? 2 : Number(Boolean(route.partner.candidate));
+  const priority = (route) => Number(route.partner.accountStage === "open");
   const routes = allRoutes.filter((route) =>
     (!currency || currency === route.currency) &&
     (!rail || rail === route.rail) &&
@@ -258,11 +258,11 @@ function renderFinder() {
     '<a href="' + partnerUrl(route.partner) + '">' + html(route.partner.name) + '</a>',
     html(route.currency),html(railText(route.rail)),
     html(accountStatus(route)) + (route.va === false ? `<div class="muted">${tr("Account name","账户名")} · ${html(route.partner.accountHolder || pending())}</div>` : ""),
-    collectionStatus(route),
+    accountStageBadge(route.partner) || "—",
   ]);
   byId("finder-results").innerHTML = '<p class="table-meta" role="status">' + routes.length +
     tr(" collection routes"," 条收款路径") + '</p>' + (rows.length ?
-      table([tr("Provider","合作方"),tr("Currency","币种"),tr("Payment method","付款方式"),"VA",tr("Status","状态")],rows,true) :
+      table([tr("Provider","合作方"),tr("Currency","币种"),tr("Payment method","付款方式"),"VA",tr("Account status","开户状态")],rows,true) :
       '<p class="notice">' + tr("No collection routes match these filters.","没有符合这些条件的收款路径。") + '</p>');
 }
 
@@ -278,10 +278,13 @@ function railsPage() {
 }
 
 function assetsPage() {
-  const documented = partners.filter((partner) => partnerText(partner,"settlement"));
+  const documented = partners.flatMap((partner) => {
+    const note = partner.stablecoins?.join(" / ") || partnerText(partner,"settlement");
+    return note ? [[partner,note]] : [];
+  });
   return heading("assets",tr("Review public conversion and settlement capabilities. Confirm each asset and network for the specific customer route.","查看公开兑换与结算能力，逐路径确认客户可用的资产与网络。")) +
     table([tr("Provider","服务商"),tr("Public documentation","公开能力说明"),tr("Route-level asset and network","具体路径的币与链")],
-      [...documented.map((partner)=>[partner,partnerText(partner,"settlement")]),...adjacent.map((partner)=>[partner,tr(adjacentNotes[partner.name],partner.note)])]
+      [...documented,...adjacent.map((partner)=>[partner,tr(adjacentNotes[partner.name],partner.note)])]
         .map(([partner,note])=>[`<a href="${partnerUrl(partner)}">${html(partner.name)}</a>`,html(note),badge()]),true);
 }
 

@@ -38,7 +38,7 @@ const pricingRows = [
 // English notes mirror the existing research data. Missing evidence stays pending.
 const englishPartnerData = {
   Bridge: {
-    account: "USD and EUR are candidate VA currencies. GBP VA is unconfirmed.",
+    account: "USD and EUR virtual accounts. GBP VA is unconfirmed.",
     payer: "EEA terms describe payments from third parties into a virtual IBAN. Confirm applicability by corridor and customer.",
     settlement: "A published use case shows USD to USDC. Validate assets, networks and wallet types per route.",
   },
@@ -48,12 +48,12 @@ const englishPartnerData = {
     settlement: "Public material describes eligible on-chain settlement options. Confirm assets and chains.",
   },
   BVNK: {
-    account: "USD and EUR are candidate VA currencies.",
+    account: "USD and EUR virtual accounts.",
     payer: "Payer and counterparty scope is pending confirmation.",
     settlement: "Stablecoin, settlement network and wallet configuration for each route are pending confirmation.",
   },
   Cybrid: {
-    account: "USD and CAD are candidate named-VA currencies.",
+    account: "USD and CAD named virtual accounts.",
   },
   "Equals Money": {
     account: "Multi-currency business IBAN. End-customer VA issuance is pending.",
@@ -65,12 +65,11 @@ const englishPartnerData = {
     account: "Named virtual accounts in USD, EUR, GBP and AED.",
   },
   "Pave Bank": {
-    account: "Confirmed multi-currency current accounts receive funds via SWIFT without virtual accounts.",
+    account: "Multi-currency current accounts receive funds via SWIFT without virtual accounts.",
     settlement: "Public materials describe digital-asset banking. Asset, network and custody permissions are pending.",
   },
   "Victory Conquest": {
-    account: "Public material lists named VAs. Confirm issuance by entity and market.",
-    rails: "Local collection and payout are listed. Specific currency and rail pairs are pending.",
+    account: "USD dedicated virtual accounts with an omnibus or master account structure.",
   },
 };
 
