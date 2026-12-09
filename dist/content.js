@@ -62,7 +62,7 @@ const englishPartnerData = {
     account: "USD and SGD collection via SWIFT.",
   },
   Lorum: {
-    account: "Public offering includes named virtual, client master and escrow accounts.",
+    account: "Named virtual accounts in USD, EUR, GBP and AED.",
   },
   "Pave Bank": {
     account: "Confirmed multi-currency current accounts receive funds via SWIFT without virtual accounts.",

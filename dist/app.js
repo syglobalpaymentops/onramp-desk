@@ -205,6 +205,7 @@ function partnerDetails(partner) {
     `<section class="panel partner-profile">
       <div class="section-head partner-profile-header">
         <dl><dt>${tr("Account entity","开户主体")}</dt><dd>${html(partner.entity || pending())}</dd></dl>
+        ${partner.customerTypes ? `<dl><dt>${tr("Customer types","客户类型")}</dt><dd>${html(local(partner.customerTypes))}</dd></dl>` : ""}
         ${noVA ? `<dl><dt>${tr("Account name","账户名")}</dt><dd>${html(partner.accountHolder || pending())}</dd></dl>` : ""}
         <div class="chips">${status}${noVA ? badge("neutral",tr("No VA","无 VA")) : ""}</div>
       </div>
