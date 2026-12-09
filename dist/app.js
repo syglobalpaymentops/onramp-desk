@@ -155,7 +155,9 @@ function directory() {
 function renderDirectory() {
   const term = state.directory.trim().toLowerCase();
   const core = corePartners.filter((partner) => [partner.name, ...(partner.aliases || []), partner.account, partnerText(partner,"account"), routeSummary(partner.routes)].join(" ").toLowerCase().includes(term));
-  const additional = infrastructureProviders.filter((partner) => [partner.name, partner.note, adjacentNotes[partner.name], routeSummary(partner.routes || [])].join(" ").toLowerCase().includes(term));
+  const additional = infrastructureProviders.filter((partner) =>
+    [partner.name, partner.note, adjacentNotes[partner.name], routeSummary(partner.routes || []),
+      ...(infrastructureCapabilities[partner.name] || []).flat(2)].join(" ").toLowerCase().includes(term));
   byId("directory-results").innerHTML = `<div class="table-meta" role="status">${core.length} ${tr("core partners", "家核心合作方")}</div>
     <div class="cards">${core.map((partner) => card({
       href: partnerUrl(partner), icon: "▦", title: partner.name,
@@ -202,8 +204,13 @@ function partnerDetails(partner) {
   const status = accountStageBadge(partner);
   const noVA = partner.va === false || routes.some((route) => route.va === false);
   const documents = partner.requiredCustomerDocuments || [];
+  const capabilities = infrastructureCapabilities[partner.name];
   return heading("partners",tr(adjacentNotes[partner.name] || "",partner.note || ""),partner.name) +
-    `<section class="panel partner-profile">
+    `${capabilities ? `<section class="panel" aria-labelledby="capabilities-title">
+      <h2 id="capabilities-title">${tr("Product capabilities","产品能力")}</h2>
+      ${definitionList(capabilities.map(([name,description]) => [local(name),html(local(description))]))}
+    </section>` : ""}
+    ${routes.length || !capabilities ? `<section class="panel partner-profile">
       <div class="section-head partner-profile-header">
         <dl><dt>${tr("Account entity","开户主体")}</dt><dd>${html(partner.entity || pending())}</dd></dl>
         ${partner.customerTypes ? `<dl><dt>${tr("Customer types","客户类型")}</dt><dd>${html(local(partner.customerTypes))}</dd></dl>` : ""}
@@ -212,7 +219,7 @@ function partnerDetails(partner) {
       </div>
       ${rows.length ? table([tr("Collection currency","收款币种"),tr("Payment methods","付款方式"),"VA"],rows) :
         `<p class="notice">${tr("No collection routes recorded.","暂无已录入的收款路径。")}</p>`}
-    </section>
+    </section>` : ""}
     <section class="panel" aria-labelledby="compliance-title">
       <h2 id="compliance-title">${tr("Compliance requirements","合规要求")}</h2>
       <h3>${tr("Required customer documents","客户必交材料")}</h3>

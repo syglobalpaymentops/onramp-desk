@@ -74,6 +74,19 @@ const englishPartnerData = {
 };
 
 const adjacentNotes = {
-  "Equals Money": "Card issuer",
-  Privy: "Wallet custody",
+  "Equals Money": "Card issuing and business payments",
+  Privy: "Embedded wallet infrastructure",
+};
+
+const infrastructureCapabilities = {
+  Privy: [
+    [["In-app wallets", "应用内钱包"], ["Create and use blockchain wallets directly inside a web or mobile app.", "在网页或移动应用内创建和使用链上钱包。"]],
+    [["Login and transaction signing", "登录与交易签名"], ["Integrate user authentication, key management, transaction signing and programmable wallet policies.", "接入用户登录、密钥管理、交易签名和可编程的钱包权限策略。"]],
+    [["Wallet control", "钱包控制"], ["Configure user self-custody, service-controlled wallets or multi-party approvals.", "可配置用户自托管、应用方控制或多方审批。"]],
+  ],
+  "Equals Money": [
+    [["Embedded card issuing", "嵌入式发卡"], ["Issue branded physical or virtual payment cards through an API and set spending limits.", "通过 API 发行自有品牌的实体卡或虚拟卡，并设置消费限额。"]],
+    [["Multi-currency business accounts", "多币种企业账户"], ["Use multi-currency IBANs to hold balances and send or receive business payments.", "通过多币种 IBAN 管理余额及企业收付款。"]],
+    [["Cross-border payments and FX", "跨境付款与换汇"], ["Send international payments through SWIFT or SEPA and convert currencies.", "通过 SWIFT 或 SEPA 发起跨境付款，并进行外汇兑换。"]],
+  ],
 };

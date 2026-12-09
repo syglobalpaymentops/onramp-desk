@@ -83,10 +83,11 @@ const onrampData = {
       name: "Equals Money",
       infrastructure: true,
       accountStage: "onboarding",
-      note: "发卡机构",
+      note: "发卡与企业支付",
       account: "企业多币种 IBAN；终端客户 VA 待确认",
       routes: paths("EUR", ["SEPA"], { note: "公开资料称企业多币种 IBAN 可实时接收 EUR 付款。" }),
       sources: [
+        ["Equals · 嵌入式发卡", "https://equalsmoney.com/embedded/cards/card-issuing"],
         ["Equals · 多币种企业账户", "https://equalsmoney.com/business-accounts/multi-currency-business-account"],
         ["Equals · SEPA 入金说明", "https://equalsmoney.com/blog/equals-money-has-joined-sepa"],
       ],
@@ -145,6 +146,6 @@ const onrampData = {
     },
   ],
   adjacent: [
-    { name: "Privy", note: "钱包托管", url: "https://www.privy.io/funding" },
+    { name: "Privy", note: "嵌入式钱包基础设施", url: "https://www.privy.io/user-wallets" },
   ],
 };
