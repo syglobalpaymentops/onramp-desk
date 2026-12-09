@@ -6,20 +6,6 @@ const navigation = [
   ["partners", "▦", "Partner Directory", "合作方目录"],
   ["compliance", "", "Compliance", "合规要求"],
   ["rails", "⇄", "Payment Rails", "支付通道"],
-  ["assets", "◇", "Digital Assets", "数字资产"],
-  ["pricing", "≡", "Pricing & Limits", "费用与限额"],
-];
-
-const pricingRows = [
-  ["Account opening", "开户费"],
-  ["VA issuance", "VA 开立费"],
-  ["Maintenance / minimum monthly", "月费／最低月费"],
-  ["Collection / payout", "收付费用"],
-  ["FX spread", "外汇点差"],
-  ["Conversion / network fees", "兑换／网络费用"],
-  ["Minimum balance", "最低余额"],
-  ["Transaction and period limits", "单笔及周期限额"],
-  ["Settlement time and cut-off", "到账时效与截单时间"],
 ];
 
 // English notes mirror the existing research data. Missing evidence stays pending.

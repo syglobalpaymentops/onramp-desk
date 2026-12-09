@@ -104,8 +104,6 @@ function icon(key) {
     partners:"M2 9l10-6 10 6H2z M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20",
     compliance:"M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8.5 11.5l2.5 2.5 5-5",
     rails:"M3 7h17l-4-4m5 14H4l4 4",
-    assets:"M12 2l10 6-10 6L2 8z M2 12l10 6 10-6M2 16l10 6 10-6",
-    pricing:"M5 3h14v19l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6M9 16h3",
     arrow:"M4 12h16m-6-6 6 6-6 6",
   };
   return `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[key]}"/></svg>`;
@@ -315,25 +313,7 @@ function railsPage() {
       }),true);
 }
 
-function assetsPage() {
-  const documented = partners.flatMap((partner) => {
-    const note = partner.stablecoins?.join(" / ") || partnerText(partner,"settlement");
-    return note ? [[partner,note]] : [];
-  });
-  return heading("assets",tr("Review public conversion and settlement capabilities. Confirm each asset and network for the specific customer route.","查看公开兑换与结算能力，逐路径确认客户可用的资产与网络。")) +
-    table([tr("Provider","服务商"),tr("Public documentation","公开能力说明"),tr("Route-level asset and network","具体路径的币与链")],
-      [...documented,...adjacent.map((partner)=>[partner,tr(adjacentNotes[partner.name],partner.note)])]
-        .map(([partner,note])=>[`<a href="${partnerUrl(partner)}">${html(partner.name)}</a>`,html(note),badge()]),true);
-}
-
-function pricing() {
-  return heading("pricing",tr("Commercial terms depend on the contracted entity and the exact currency, rail and settlement route.","商业条件取决于签约主体以及具体币种、通道与结算路径。")) +
-    table([tr("Commercial item","商业项目"),tr("SC confirmed value","SC 确认值")],
-      pricingRows
-        .map((item)=>[html(local(item)),badge()]),true);
-}
-
-const views = { overview, finder, partners:directory, compliance:compliancePage, rails:railsPage, assets:assetsPage, pricing };
+const views = { overview, finder, partners:directory, compliance:compliancePage, rails:railsPage };
 
 function render(focus = false) {
   const [segment, sub] = current();
