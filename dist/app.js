@@ -201,6 +201,7 @@ function partnerDetails(partner) {
     [html(currency),html(paymentMethods(group)),currencyVAStatus(group)]);
   const status = accountStageBadge(partner);
   const noVA = partner.va === false || routes.some((route) => route.va === false);
+  const documents = partner.requiredCustomerDocuments || [];
   return heading("partners",tr(adjacentNotes[partner.name] || "",partner.note || ""),partner.name) +
     `<section class="panel partner-profile">
       <div class="section-head partner-profile-header">
@@ -211,6 +212,11 @@ function partnerDetails(partner) {
       </div>
       ${rows.length ? table([tr("Collection currency","收款币种"),tr("Payment methods","付款方式"),"VA"],rows) :
         `<p class="notice">${tr("No collection routes recorded.","暂无已录入的收款路径。")}</p>`}
+    </section>
+    <section class="panel" aria-labelledby="compliance-title">
+      <h2 id="compliance-title">${tr("Compliance requirements","合规要求")}</h2>
+      <h3>${tr("Required customer documents","客户必交材料")}</h3>
+      ${documents.length ? `<ul>${documents.map((document) => `<li>${html(local(document))}</li>`).join("")}</ul>` : ""}
     </section>`;
 }
 
