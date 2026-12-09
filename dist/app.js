@@ -7,8 +7,12 @@ const byId = (id) => document.getElementById(id);
 const allRoutes = partners.flatMap((partner) => partner.routes.map((route) => ({ va:partner.va, ...route, partner })));
 const slug = (name) => name.toLowerCase().replaceAll(" ", "-");
 const partnerUrl = (partner) => "#partners/" + slug(partner.name);
-const productUrl = (product) => "#products/" + product.id;
-const allCurrencies = [...new Set(allRoutes.map(({ currency }) => currency))].sort();
+const preferredCurrencies = ["USD", "EUR", "AUD", "GBP", "AED", "CAD"];
+const availableCurrencies = new Set(allRoutes.map(({currency}) => currency));
+const allCurrencies = [
+  ...preferredCurrencies.filter((currency) => availableCurrencies.has(currency)),
+  ...[...availableCurrencies].filter((currency) => !preferredCurrencies.includes(currency)).sort(),
+];
 const state = {
   lang: "en",
   directory: "",
@@ -112,41 +116,14 @@ function overview() {
     <dl class="metrics">${metrics.map(([title, value]) => `<div><dt>${html(title)}</dt><dd>${value}</dd></div>`).join("")}</dl>
     <section><div class="section-head"><div><h2>${tr("Explore the platform", "查看平台内容")}</h2>
       <p>${tr("Start with a client requirement or review the evidence behind a partner capability.", "从客户需求查找方案，或核对合作方能力及其依据。")}</p></div></div>
-      <div class="cards">${[
-        {href:"#products",icon:"▤",title:tr("Product Catalogue","产品目录"),description:tr("Explore how fiat collection, virtual accounts and stablecoin settlement could be packaged for clients.","查看如何组合收款、虚拟账户与稳定币结算。"),action:tr("Browse products","浏览产品")},
+      <div class="cards overview-links">${[
         {href:"#partners",icon:"▦",title:tr("Partner Directory","合作方目录"),description:tr("Review each institution’s capabilities, source material and open questions.","查阅各机构的能力、依据和待确认事项。"),action:tr("Browse partners","浏览合作方")},
         {href:"#rails",icon:"⇄",title:tr("Payment Rails","支付通道"),description:tr("Compare documented currency and collection rail combinations.","对比已有资料支持的币种与收款通道组合。"),action:tr("Browse rails","浏览通道")},
       ].map(card).join("")}</div></section>`;
 }
 
-function catalogue() {
-  return heading("products", tr("Sentre Cloud product concepts and the evidence required for sales readiness.", "Sentre Cloud 产品构想与对外销售需要确认的条件。")) +
-    `<div class="cards">${productCatalogue.map((product) => card({
-      href: productUrl(product), icon: product.currency ? "◇" : "▤", title: local(product.name),
-      description: local(product.summary), action: tr("View product", "查看产品"),
-    })).join("")}</div>`;
-}
-
-function productDetails(product) {
-  const routes = allRoutes.filter((route) => product.currency ? route.currency === product.currency :
-    product.account ? route.va : product.id === "other" && !["USD", "EUR", "GBP", "AUD"].includes(route.currency));
-  const params = new URLSearchParams(product.currency ? { currency: product.currency } : product.account ? { account: product.account } : {});
-  return heading("products", local(product.summary), local(product.name)) +
-    `<div class="actions panel">${link("#finder" + (params.size ? "?" + params : ""), tr("Open in Collection Finder", "在收款查询中打开"), "primary")}
-    ${link("#products", tr("All products", "所有产品"))}</div>
-    <section class="panel"><h2>${tr("Product details", "产品详情")}</h2>${definitionList([
-      [tr("Funding currencies","入金币种"), html(product.currency || [...new Set(routes.map((route) => route.currency))].join(", ") || pending())],
-      [tr("Provider collection methods","合作方收款方式"), html(routeSummary(routes) || pending())],
-      [tr("Virtual accounts and ownership","VA 与账户归属"), html(routes.some(({ va }) => va) ? tr("VA candidates recorded; confirm eligibility by route.", "已录入 VA 候选方案，适用条件需逐条确认。") : pending())],
-      [tr("Supporting partners","候选合作方"), html([...new Set(routes.map(({ partner }) => partner.name))].join(", ") || pending())],
-      [tr("Customer types and jurisdictions","客户类型及司法辖区"), badge()],
-      [tr("Supported stablecoins and networks","稳定币及支持链"), badge()],
-      [tr("Fees, limits and settlement time","费率、限额与结算时效"), badge()],
-    ])}</section>`;
-}
-
 function directory() {
-  return heading("partners", tr("Review banking and payment partners by account entity and collection capability.", "查看银行及支付合作方的账户主体和收款能力。")) +
+  return heading("partners") +
     `<div class="controls"><label>${tr("Search partners", "搜索合作方")}
       <input id="partner-search" type="search" placeholder="${tr("Partner name or capability", "合作方名称或能力")}" value="${html(state.directory)}"></label></div>
     <div id="directory-results"></div>`;
@@ -161,12 +138,11 @@ function renderDirectory() {
   byId("directory-results").innerHTML = `<div class="table-meta" role="status">${core.length} ${tr("core partners", "家核心合作方")}</div>
     <div class="cards">${core.map((partner) => card({
       href: partnerUrl(partner), icon: "▦", title: partner.name,
-      description: partner.coreProduct ? local(partner.coreProduct) : "",
       action: tr("View profile", "查看档案"),
     })).join("")}</div>
     ${additional.length ? `<div class="section-head"><h2>${tr("Infrastructure providers", "基础设施服务商")}</h2></div>
       <div class="cards">${additional.map((partner) => card({
-        href: partnerUrl(partner), icon:"◇", title:partner.name, description:tr(adjacentNotes[partner.name], partner.note), action:tr("View profile", "查看档案"),
+        href: partnerUrl(partner), icon:"◇", title:partner.name, action:tr("View profile", "查看档案"),
       })).join("")}</div>` : ""}
     ${!core.length && !additional.length ? `<p class="notice">${tr("No partners match this search.", "没有匹配此搜索的合作方。")}</p>` : ""}`;
 }
@@ -205,7 +181,7 @@ function partnerDetails(partner) {
   const noVA = partner.va === false || routes.some((route) => route.va === false);
   const documents = partner.requiredCustomerDocuments || [];
   const capabilities = infrastructureCapabilities[partner.name];
-  return heading("partners",tr(adjacentNotes[partner.name] || "",partner.note || ""),partner.name) +
+  return heading("partners","",partner.name) +
     `${capabilities ? `<section class="panel" aria-labelledby="capabilities-title">
       <h2 id="capabilities-title">${tr("Product capabilities","产品能力")}</h2>
       ${definitionList(capabilities.map(([name,description]) => [local(name),html(local(description))]))}
@@ -308,7 +284,7 @@ function pricing() {
         .map((item)=>[html(local(item)),badge()]),true);
 }
 
-const views = { overview, products:catalogue, finder, partners:directory, rails:railsPage, assets:assetsPage, pricing };
+const views = { overview, finder, partners:directory, rails:railsPage, assets:assetsPage, pricing };
 
 function render(focus = false) {
   const [segment, sub] = current();
@@ -319,9 +295,7 @@ function render(focus = false) {
   let view = views[id];
   const partner = id === "partners" && [...partners,...adjacent].find(({name,aliases = []}) =>
     [name,...aliases].some((value) => slug(value) === sub));
-  const product = id === "products" && productCatalogue.find(({id:productId}) => productId === sub);
   if (partner) view = () => partnerDetails(partner);
-  if (product) view = () => productDetails(product);
   if (id === "finder" && state.finderHash !== location.hash) {
     state.finderHash = location.hash;
     const params = new URLSearchParams(query);
@@ -332,13 +306,13 @@ function render(focus = false) {
   }
   document.documentElement.lang = tr("en","zh-CN");
   document.title = label(item) + " | Sentre Cloud Product Intelligence";
-  byId("breadcrumb").textContent = partner?.name || (product ? local(product.name) : label(item));
+  byId("breadcrumb").textContent = partner?.name || label(item);
   document.querySelector(".skip").textContent = tr("Skip to content","跳至正文");
   document.querySelectorAll('[data-label="workspace"]').forEach((node) => node.textContent = tr("Workspace","工作区"));
   document.querySelectorAll('[data-label="internal"]').forEach((node) => node.textContent = internal());
   byId("navigation").setAttribute("aria-label",tr("Main navigation","主导航"));
   byId("menu").setAttribute("aria-label",tr("Toggle navigation","展开或关闭导航"));
-  byId("navigation").innerHTML = [navigation.slice(0,4),navigation.slice(4)].map((group) =>
+  byId("navigation").innerHTML = [navigation.slice(0,3),navigation.slice(3)].map((group) =>
     `<div class="nav-group">${group.map((entry) => `<a class="nav-link" href="#${entry[0]}"${id === entry[0] ? ' aria-current="page"' : ""}><span class="glyph" aria-hidden="true">${entry[1]}</span>${html(label(entry))}</a>`).join("")}</div>`
   ).join("");
   for (const button of byId("language").children) button.setAttribute("aria-pressed", String(button.dataset.language === state.lang));

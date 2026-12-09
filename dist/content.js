@@ -2,25 +2,11 @@
 
 const navigation = [
   ["overview", "◈", "Overview", "总览"],
-  ["products", "▤", "Product Catalogue", "产品目录"],
   ["finder", "⌕", "Collection Finder", "收款查询"],
   ["partners", "▦", "Partner Directory", "合作方目录"],
   ["rails", "⇄", "Payment Rails", "支付通道"],
   ["assets", "◇", "Digital Assets", "数字资产"],
   ["pricing", "≡", "Pricing & Limits", "费用与限额"],
-];
-
-const productCatalogue = [
-  { id: "usd", currency: "USD", name: ["USD On-Ramp", "美元入金"], summary: ["Evaluate local USD collection via ACH or wire and subsequent stablecoin delivery.", "评估 ACH 或电汇美元收款及后续稳定币交付。"] },
-  { id: "eur", currency: "EUR", name: ["EUR On-Ramp", "欧元入金"], summary: ["Compare SEPA collection and the available virtual IBAN structures.", "查看 SEPA 收款及对应的虚拟 IBAN 结构。"] },
-  { id: "gbp", currency: "GBP", name: ["GBP On-Ramp", "英镑入金"], summary: ["Evaluate UK local funding via Faster Payments and account ownership requirements.", "评估 Faster Payments 本地入金及账户持有人要求。"] },
-  { id: "aud", currency: "AUD", name: ["AUD On-Ramp", "澳元入金"], summary: ["Research local account issuance, NPP / PayID and eligible settlement paths.", "研究本地账户开立、NPP / PayID 和符合条件的结算路径。"] },
-  { id: "other", name: ["Other Currency On-Ramp", "其他币种入金"], summary: ["Review additional public collection routes and confirm relevant markets.", "核对其他已公开的收款路径并确认适用市场。"] },
-  { id: "va", account: "va", name: ["Virtual Account Solutions", "虚拟账户方案"], summary: ["Compare named, pooled and master-account virtual account models.", "比较同名、归集及主账户下的虚拟账户模式。"] },
-  { id: "payments", name: ["Global Payment Solutions", "全球支付方案"], summary: ["Evaluate local collection, cross-border payment and international routing requirements.", "评估本地收款、跨境付款及国际转账路径要求。"] },
-  { id: "settlement", name: ["Stablecoin Settlement", "稳定币结算"], summary: ["Map conversion, settlement assets and the delivery chain for each fiat route.", "按法币路径梳理兑换、结算资产与交付链。"] },
-  { id: "wallets", name: ["Digital Wallet Solutions", "数字钱包方案"], summary: ["Assess external wallet delivery, embedded wallets and custody models.", "评估外部钱包交付、嵌入式钱包及托管模式。"] },
-  { id: "embedded", name: ["Embedded Finance", "嵌入式金融"], summary: ["Evaluate API integration, account issuance and operating models.", "评估 API 接入、账户开立及合作模式。"] },
 ];
 
 const pricingRows = [

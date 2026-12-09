@@ -72,6 +72,7 @@ nav { padding: 19px 13px; }
 .section-head h2 { margin: 0 0 5px; font-size: clamp(1.55rem, 2.5vw, 2.1rem); letter-spacing: -.035em; }
 .section-head p, .muted { color: var(--muted); margin-bottom: 0; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+.overview-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .card { background: #fff; padding: 20px; border: 1px solid var(--line); border-radius: 5px; min-width: 0; }
 .card h3 { margin: 9px 0 8px; font-size: 1.15rem; letter-spacing: -.02em; }
 .card p { color: var(--muted); margin-bottom: 12px; }

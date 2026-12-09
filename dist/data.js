@@ -9,7 +9,6 @@ const onrampData = {
     {
       name: "Bridge",
       entity: "Sentre Cloud Pty Ltd",
-      coreProduct: ["Virtual Account & Fiat On-Ramp / Off-Ramp", "虚拟账户与法币入金／出金"],
       accountStage: "onboarding",
       account: "USD / EUR 虚拟账户，GBP VA 待确认。",
       payer: "EEA 条款列有第三方汇入虚拟 IBAN 的场景；其他通道待确认",
@@ -51,7 +50,6 @@ const onrampData = {
     {
       name: "BVNK",
       entity: "Sentre Cloud Pty Ltd",
-      coreProduct: ["Virtual Account & Fiat On-Ramp", "虚拟账户与法币入金"],
       accountStage: "onboarding",
       account: "USD / EUR 虚拟账户。",
       payer: "付款人和交易对手范围待确认。",
@@ -70,7 +68,6 @@ const onrampData = {
     {
       name: "Cybrid",
       entity: "Prime Centauri, Inc.",
-      coreProduct: ["Named Virtual Account & Fiat On-Ramp / Off-Ramp", "同名虚拟账户与法币入金／出金"],
       accountStage: "onboarding",
       account: "USD / CAD 同名虚拟账户。",
       routes: [
@@ -106,7 +103,6 @@ const onrampData = {
     {
       name: "Lorum",
       entity: "Sentre Cloud Pty Ltd",
-      coreProduct: ["Named Virtual Account & Fiat Collection", "同名虚拟账户与法币收款"],
       customerTypes: ["Individual / Corporate", "个人／企业"],
       accountStage: "onboarding",
       account: "USD、EUR、GBP、AED 同名虚拟账户。",
@@ -135,7 +131,6 @@ const onrampData = {
     {
       name: "Victory Conquest",
       entity: "Sentre Cloud Pty Ltd",
-      coreProduct: ["Dedicated Virtual Account & Fiat On-Ramp / Off-Ramp", "专属虚拟账户与法币入金／出金"],
       customerTypes: ["Individual / Corporate", "个人／企业"],
       accountStage: "open",
       account: "USD 专属虚拟账户，采用归集／主账户结构。",
